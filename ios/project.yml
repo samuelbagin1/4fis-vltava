@@ -29,6 +29,8 @@ targets:
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Přístup k fotkám slouží k načtení QR plateb z galerie."
         INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID slouží k přihlášení do aplikace."
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Poloha slouží k nalezení nejbližší pobočky a bankomatu."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Mikrofon slouží k diktování dotazů asistentovi."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Rozpoznávání řeči převádí váš hlas na text pro asistenta."
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     info:
