@@ -22,6 +22,7 @@ struct RootView: View {
             case .search: SearchView()
             }
         }
+        .gLaunchAndLock()
     }
 }
 
