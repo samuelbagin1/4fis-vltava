@@ -86,7 +86,7 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 | Cards, Fit, Investice, Extra, Kontakty, Profil, Assistant | Lukas | doing | ios-app |
 | Challenge feature | | todo | |
 | Features/Receipts, Features/TransactionDetail (taken over from Lukas, approved by the human), receipt fields in Models/Data | sefkuchar | doing (code written, needs Xcode build + simulator check on a Mac, then merge into ios-app) | sefkuchar/receipts |
-| Features/Prehled, Features/AccountDetail (receipt integration: terminal payment demo on Přehled, "S účtenkou" filter and receipt hint in history rows) | sefkuchar | doing | sefkuchar/prehled-receipts |
+| Features/Prehled, Features/AccountDetail (receipt integration: terminal payment demo on Přehled, "S účtenkou" filter and receipt hint in history rows) | sefkuchar | doing (code written, needs Xcode build + click-through on a Mac, then merge into ios-app) | sefkuchar/prehled-receipts |
 
 ## 6. Git workflow
 
@@ -112,6 +112,26 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 ## 8. Change log (newest on top)
 
 Format and rules: see MODELS.md. Append only, never delete someone else's entry.
+
+### 2026-11-27 20:00 sefkuchar: receipts on Přehled and in account history (terminal payment demo)
+- What:
+  1. Přehled has a new card "Účtenky z terminálu" (below the quick actions) with "Zaplatit u terminálu". It opens `PrehledTerminalSheet`:
+     shop + "K úhradě" amount, pulsing contactless icon, "Přiložit kartu k terminálu" -> 1.6 s "Probíhá platba… Terminál posílá účtenku do George" ->
+     "Zaplaceno" + "Účtenka přijata · N položek" (success haptic) -> "Zobrazit účtenku" closes the sheet and pushes `TransactionDetailView` for the new payment.
+  2. The simulated payment is a real new transaction: card kind, pending, paid with the first unblocked debit card, balance of that card's account goes down,
+     it shows on top of "Poslední pohyby" and in the account history. Baskets rotate Albert (301,19 Kč) -> Costa Coffee (154 Kč) -> dm drogerie (214,60 Kč).
+  3. Account history (`AccountHistoryList`): new chip "S účtenkou" (between "Kartou" and "Čekající"), rows with a receipt get subtitle
+     "Potraviny · účtenka, 7 položek", and search also matches receipt item names ("banány" finds the Albert payment).
+  4. "Poslední pohyby" on Přehled appends " · účtenka, N položek" to rows that have a receipt.
+- Why: the demo story in one flow. Presenter taps "Zaplatit u terminálu", taps the card, then "Zobrazit účtenku" and the judge sees every item.
+- Files: ios/George/Features/Prehled/PrehledView.swift (new `PrehledSheet.terminal`, `receiptTransactionId` + `navigationDestination(item:)`, card in content),
+  ios/George/Features/Prehled/PrehledSections.swift (`PrehledTerminalCard`, `PrehledTerminalSheet`, receipt hint in `PrehledRecentSection.subtitle`),
+  ios/George/Features/Prehled/BankStore+Prehled.swift (`prehledNextTerminalBasket`, `prehledTerminalCard`, `prehledTerminalPayment()`, `PrehledTerminalBasket` with 3 baskets),
+  ios/George/Features/AccountDetail/AccountHistoryList.swift (chip `.receipt`, filter, search, subtitle, `static func itemCount(_:)` used by Přehled too).
+- Shared code touched: none. No new Swift files, so no `xcodegen generate` and project.pbxproj untouched. TransactionDetailView not touched.
+- Simulated transaction ids start with `tx-term-`. Prices in baskets use `Decimal(string:)` so there is no Double rounding.
+- How to test: Přehled > "Zaplatit u terminálu" > "Přiložit kartu k terminálu" > "Zobrazit účtenku". Then Přehled > Plus účet > Transakce > chip "S účtenkou", and search "banány".
+- Half done: NOT built yet (written on Windows, no Xcode). First person on a Mac: build, click through the steps above, write any fix here.
 
 ### 2026-11-27 19:30 sefkuchar: receipt line items in transaction detail
 - What: `TransactionDetailView` is no longer a stub. Blue header (avatar, merchant, signed amount, date), then the Účtenka card, then Podrobnosti (date, category, status, card, account, counterparty, VS, messages).

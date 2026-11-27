@@ -8,7 +8,7 @@ struct AccountHistoryList: View {
     @Environment(BankStore.self) private var store
 
     enum Chip: String, CaseIterable, Identifiable {
-        case all, incoming, outgoing, card, pending
+        case all, incoming, outgoing, card, receipt, pending
         var id: String { rawValue }
         var title: String {
             switch self {
@@ -16,6 +16,7 @@ struct AccountHistoryList: View {
             case .incoming: return "Příchozí"
             case .outgoing: return "Odchozí"
             case .card: return "Kartou"
+            case .receipt: return "S účtenkou"
             case .pending: return "Čekající"
             }
         }
@@ -81,12 +82,15 @@ struct AccountHistoryList: View {
             case .incoming: if t.amount <= 0 { return false }
             case .outgoing: if t.amount >= 0 { return false }
             case .card: if t.kind != .card { return false }
+            case .receipt: if t.receipt == nil { return false }
             case .pending: if !t.pending { return false }
             }
             if !filter.matches(t) { return false }
             if query.isEmpty { return true }
-            let haystack = [t.title, t.category.title, t.message ?? "", t.note ?? "", t.variableSymbol ?? "",
-                            t.counterpartyAccount ?? "", Money.format(t.amount), Money.number(t.amount), t.kind.title]
+            // Receipt item names are searchable too: "banány" finds the Albert payment.
+            let items = t.receipt?.items.map(\.name) ?? []
+            let haystack = ([t.title, t.category.title, t.message ?? "", t.note ?? "", t.variableSymbol ?? "",
+                             t.counterpartyAccount ?? "", Money.format(t.amount), Money.number(t.amount), t.kind.title] + items)
                 .joined(separator: " ").lowercased()
             return haystack.contains(query)
         }
@@ -237,8 +241,18 @@ struct AccountHistoryList: View {
 
     private func subtitle(_ t: Transaction) -> String {
         if let note = t.note, !note.isEmpty { return note }
+        if let receipt = t.receipt { return "\(t.category.title) · účtenka, \(Self.itemCount(receipt.items.count))" }
         if t.kind == .card { return t.category.title }
         return t.kind.title
+    }
+
+    /// "1 položka", "3 položky", "7 položek"
+    static func itemCount(_ n: Int) -> String {
+        switch n {
+        case 1: return "1 položka"
+        case 2...4: return "\(n) položky"
+        default: return "\(n) položek"
+        }
     }
 
     // MARK: Grouping
