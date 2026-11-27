@@ -85,9 +85,10 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 | Payments | Lukas | doing | ios-app |
 | Cards, Fit, Investice, Extra, Kontakty, Profil, Assistant | Lukas | doing | ios-app |
 | Challenge feature | | todo | |
-| Features/Receipts, Features/TransactionDetail (taken over from Lukas, approved by the human), receipt fields in Models/Data | sefkuchar | doing (code written, needs Xcode build + simulator check on a Mac, then merge into ios-app) | sefkuchar/receipts |
-| Features/Prehled, Features/AccountDetail (receipt integration: terminal payment demo on Přehled, "S účtenkou" filter and receipt hint in history rows) | sefkuchar | doing (code written, needs Xcode build + click-through on a Mac, then merge into ios-app) | sefkuchar/prehled-receipts |
-| Features/Extra (receipt analysis "Analýza nákupů": entry card + `ReceiptAnalysisView`, all inside ExtraView.swift), more receipts in Data/MockData.json | sefkuchar | doing (code written, needs Xcode build + click-through on a Mac, then merge into ios-app) | sefkuchar/prehled-receipts |
+| Features/Receipts, Features/TransactionDetail (taken over from Lukas, approved by the human), receipt fields in Models/Data | sefkuchar | done (built and run on Mac + iPhone, merged into ios-app) | sefkuchar/receipts |
+| Features/Prehled, Features/AccountDetail (receipt integration: terminal payment demo on Přehled, "S účtenkou" filter and receipt hint in history rows) | sefkuchar | done (built and run on Mac + iPhone, merged into ios-app) | sefkuchar/prehled-receipts |
+| Features/Extra (receipt analysis "Analýza nákupů": entry card + `ReceiptAnalysisView`, all inside ExtraView.swift), more receipts in Data/MockData.json | sefkuchar | done (built and run on Mac + iPhone, merged into ios-app) | sefkuchar/prehled-receipts |
+| Receipt extras: consent screen "Účtenky z terminálu", warranty badge + "Reklamovat", paper-saving insight (TransactionDetail, Extra, Prehled terminal sheet, optional `warrantyMonths` on ReceiptItem) | sefkuchar | doing | sefkuchar/receipt-extras |
 
 ## 6. Git workflow
 
