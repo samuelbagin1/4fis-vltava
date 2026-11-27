@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreImage.CIFilterBuiltins
 
 /// One transaction. Card payments made at a terminal also show the digital receipt (Účtenka) with every item.
 struct TransactionDetailView: View {
@@ -203,6 +204,7 @@ struct ReceiptCard: View {
 
     @State private var showClaim = false
     @State private var showConsent = false
+    @State private var showBarcode = false
 
     private var warrantyItems: [ReceiptItem] { receipt.items.filter { $0.warrantyMonths != nil } }
 
@@ -255,6 +257,18 @@ struct ReceiptCard: View {
                 if let cashier = receipt.cashier { GInfoRow(label: "Pokladna", value: cashier) }
             }
 
+            Button { showBarcode = true } label: {
+                VStack(spacing: GSpacing.s) {
+                    ReceiptBarcodeView(value: ReceiptBarcode.value(for: receipt, date: transaction.date))
+                    Label("Kód pro odchod · zvětšit", systemImage: "barcode.viewfinder")
+                        .font(.gSmall).foregroundStyle(Color.gInteractive)
+                }
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(GPressStyle())
+            .accessibilityHint("Otevře čárový kód na celou obrazovku pro čtečku u východu")
+
             HStack(spacing: GSpacing.s) {
                 if !warrantyItems.isEmpty {
                     Button { showClaim = true } label: {
@@ -283,6 +297,7 @@ struct ReceiptCard: View {
             ReceiptClaimSheet(receipt: receipt, transaction: transaction, items: warrantyItems)
         }
         .sheet(isPresented: $showConsent) { ReceiptConsentSheet() }
+        .sheet(isPresented: $showBarcode) { ReceiptBarcodeSheet(receipt: receipt, transaction: transaction) }
     }
 
     private func pill(_ title: String, icon: String) -> some View {
@@ -375,6 +390,103 @@ struct ReceiptItemRow: View {
     static func quantityText(_ item: ReceiptItem) -> String {
         let q = quantityFormatter.string(from: item.quantity as NSDecimalNumber) ?? "\(item.quantity)"
         return "\(q) \(item.unit)"
+    }
+}
+
+// MARK: - Kód pro odchod (barcode for self-checkout exit gates)
+
+/// The barcode printed at the bottom of a paper receipt, which exit gates at self-checkouts scan.
+/// Demo value: purchase time (yyMMddHHmm) + digits of the receipt number and terminal, as Code 128.
+enum ReceiptBarcode {
+    static func value(for receipt: Receipt, date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyMMddHHmm"
+        let digits = (receipt.receiptNumber + receipt.terminalId).filter { $0.isNumber }
+        return f.string(from: date) + String(digits.suffix(10))
+    }
+
+    /// Sharp Code 128 image, scaled without smoothing so scanners read it.
+    static func image(_ value: String) -> UIImage? {
+        let filter = CIFilter.code128BarcodeGenerator()
+        filter.message = Data(value.utf8)
+        filter.quietSpace = 0
+        guard let output = filter.outputImage else { return nil }
+        let scaled = output.transformed(by: CGAffineTransform(scaleX: 4, y: 4))
+        guard let cg = CIContext().createCGImage(scaled, from: scaled.extent) else { return nil }
+        return UIImage(cgImage: cg)
+    }
+}
+
+/// Barcode with its digits. Always black on white, also in dark mode, so the gate scanner can read it.
+struct ReceiptBarcodeView: View {
+    var value: String
+    var height: CGFloat = 64
+
+    var body: some View {
+        VStack(spacing: GSpacing.xs) {
+            if let image = ReceiptBarcode.image(value) {
+                Image(uiImage: image)
+                    .interpolation(.none)
+                    .resizable()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: height)
+                    .accessibilityLabel("Čárový kód účtenky")
+            }
+            Text(value)
+                .font(.gSmall)
+                .monospacedDigit()
+                .foregroundStyle(Color.black)
+        }
+        .padding(GSpacing.m)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: GRadius.medium, style: .continuous))
+    }
+}
+
+/// Full-screen "Kód pro odchod": big barcode, screen brightness up while it is open.
+struct ReceiptBarcodeSheet: View {
+    var receipt: Receipt
+    var transaction: Transaction
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var previousBrightness: CGFloat?
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: GSpacing.xl) {
+                Spacer(minLength: 0)
+                VStack(spacing: GSpacing.s) {
+                    GIconCircle(icon: "barcode.viewfinder", accent: .gInteractive, size: 56)
+                    Text("Kód pro odchod").font(.gTitle).foregroundStyle(Color.gTextPrimary)
+                    Text("Přiložte displej ke čtečce u východu ze samoobslužných pokladen.")
+                        .font(.gBody).foregroundStyle(Color.gTextSecondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                ReceiptBarcodeView(value: ReceiptBarcode.value(for: receipt, date: transaction.date), height: 150)
+                VStack(spacing: 2) {
+                    Text(receipt.store).font(.gBodyMedium).foregroundStyle(Color.gTextPrimary)
+                    Text("\(transaction.date.gShort) \(transaction.date.gTime) · \(Money.format(receipt.total, currency: transaction.currency))")
+                        .font(.gCaption).foregroundStyle(Color.gTextSecondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(GSpacing.l)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.gBackground)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Zavřít") { dismiss() }.foregroundStyle(Color.gInteractive)
+                }
+            }
+        }
+        .onAppear {
+            previousBrightness = UIScreen.main.brightness
+            UIScreen.main.brightness = 1
+        }
+        .onDisappear {
+            if let previousBrightness { UIScreen.main.brightness = previousBrightness }
+        }
     }
 }
 

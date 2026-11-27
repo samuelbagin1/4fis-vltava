@@ -116,6 +116,20 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 
 Format and rules: see MODELS.md. Append only, never delete someone else's entry.
 
+### 2026-11-27 23:30 sefkuchar: exit barcode on the receipt ("Kód pro odchod")
+- What: the barcode from the bottom of a paper receipt, so people can open the exit gate at self-checkouts without paper.
+  1. `ReceiptCard` shows a black-on-white Code 128 barcode with its digits under the receipt details, label "Kód pro odchod · zvětšit".
+  2. Tap opens `ReceiptBarcodeSheet`: big barcode, "Přiložte displej ke čtečce u východu ze samoobslužných pokladen", store, time, total.
+     Screen brightness goes to max while it is open and back when it closes.
+  3. Terminal demo on Přehled: after "Zaplaceno" there is a "Kód pro odchod" pill that opens the same sheet (only when receipts are ON).
+- Barcode value (demo): purchase time yyMMddHHmm + last 10 digits of receipt number and terminal id (`ReceiptBarcode.value`). Generated on device with
+  CoreImage `CIFilter.code128BarcodeGenerator`, no packages. Always black on white, also in dark mode, so scanners read it.
+- Files: ios/George/Features/TransactionDetail/TransactionDetailView.swift (`ReceiptBarcode`, `ReceiptBarcodeView`, `ReceiptBarcodeSheet`, button in `ReceiptCard`),
+  ios/George/Features/Prehled/PrehledSections.swift (pill in the paid step + sheet). No new Swift files, no model or data change.
+- How to test: any receipt (e.g. Přehled > Plus účet > Albert) > scroll to the barcode > tap. Or Přehled > Zaplatit u terminálu > after payment "Kód pro odchod".
+- Pitch line: real gates read the store's own receipt code; in production the shop would send that exact code with the receipt.
+- Half done: NOT built yet. Build on the Mac, then merge into ios-app.
+
 ### 2026-11-27 22:00 sefkuchar: receipt extras (consent, warranty and claim, paper saved)
 - What:
   1. Consent "Účtenky z terminálu" (`ReceiptConsentSheet`): what the service does (only you see it, data stays in the bank, we do not rate you by purchases,

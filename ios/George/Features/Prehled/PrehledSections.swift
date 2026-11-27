@@ -206,6 +206,7 @@ struct PrehledTerminalSheet: View {
     @State private var stage: Stage = .ready
     @State private var pulse = false
     @State private var showConsent = false
+    @State private var exitCodeTransactionId: String?
     @AppStorage(ReceiptSettings.enabledKey) private var receiptsEnabled = true
 
     var body: some View {
@@ -232,6 +233,11 @@ struct PrehledTerminalSheet: View {
         .sensoryFeedback(.success, trigger: stage) { _, new in if case .paid = new { return true } else { return false } }
         .interactiveDismissDisabled(stage == .paying)
         .sheet(isPresented: $showConsent) { ReceiptConsentSheet() }
+        .sheet(isPresented: Binding(get: { exitCodeTransactionId != nil }, set: { if !$0 { exitCodeTransactionId = nil } })) {
+            if let id = exitCodeTransactionId, let tx = store.transaction(id), let receipt = tx.receipt {
+                ReceiptBarcodeSheet(receipt: receipt, transaction: tx)
+            }
+        }
     }
 
     private var receiptsOffButton: some View {
@@ -296,6 +302,9 @@ struct PrehledTerminalSheet: View {
                     .background(Color.gSuccessWeak, in: Capsule())
             } else if !receiptsEnabled {
                 receiptsOffButton
+            }
+            if tx.receipt != nil, receiptsEnabled {
+                GPillButton(title: "Kód pro odchod", icon: "barcode.viewfinder") { exitCodeTransactionId = tx.id }
             }
             GPrimaryButton(title: receiptsEnabled ? "Zobrazit účtenku" : "Zobrazit platbu", icon: "doc.text") {
                 dismiss()
