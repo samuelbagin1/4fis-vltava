@@ -56,6 +56,7 @@
 		69C578DC1C935CFE0D15BB7A /* StatementsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59884A9F5732278027B9239C /* StatementsView.swift */; };
 		6AFF975AC927746B3295C876 /* PaymentTemplates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F9AFE85011CD5CF2DC35648 /* PaymentTemplates.swift */; };
 		6C285E8236415C53962D3444 /* ProfilComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 414E42AC5E0D9DDEB3AACA02 /* ProfilComponents.swift */; };
+		6C845B999B5B7AFD62E88A27 /* AssistantCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D9AA5CC5F40E9B1F6B9EC5 /* AssistantCards.swift */; };
 		6D47C90AFB219EF1C6E66B24 /* OznameniView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 870563D55462468D22187D2B /* OznameniView.swift */; };
 		70B5F7EE67BBDE7E27B9BC92 /* QRCodeImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31C9764EAB7CCD104FC24657 /* QRCodeImage.swift */; };
 		7178662C7C5DA926C54D9604 /* SearchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7002B6CFEE97C8C5FDA08C5E /* SearchEngine.swift */; };
@@ -101,6 +102,7 @@
 		E81D11E1CCDEA30CF3ED1FFB /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19ADD69F752FE3D1DCC9FB42 /* Models.swift */; };
 		E8B51CEDC43A0F77AAEA6BA4 /* FitHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1443AB8F1F07883C3BB5874 /* FitHealth.swift */; };
 		EE1B3A057D417BFC22FD6EAB /* InvesticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3016613DE045A37CAEBB7501 /* InvesticeView.swift */; };
+		EF063E10276189EC64ACAC99 /* AssistantPinSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54A97D18CF296994B127C106 /* AssistantPinSheet.swift */; };
 		F09D4D17C2B2CB072D485E58 /* PrehledView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC6E8737AA57725D16F47C8B /* PrehledView.swift */; };
 		F161FEB0C7C655E85A86B4BD /* PrehledPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A25EFF4D9803FCEAAB9AF8B /* PrehledPreferences.swift */; };
 		F1EDF1CC02B8C296B9E16F07 /* CardsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E34DB27D6C2E33DFEDA1875 /* CardsListView.swift */; };
@@ -131,6 +133,7 @@
 		1EC6D1C476B6230118D5941F /* AccountFunctionsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountFunctionsTab.swift; sourceTree = "<group>"; };
 		1F9AFE85011CD5CF2DC35648 /* PaymentTemplates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentTemplates.swift; sourceTree = "<group>"; };
 		2120936A9DD2411A84F6BC7B /* CardDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDetailView.swift; sourceTree = "<group>"; };
+		22D9AA5CC5F40E9B1F6B9EC5 /* AssistantCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantCards.swift; sourceTree = "<group>"; };
 		23AC52BB125E0662BB728C25 /* OsobniUdajeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OsobniUdajeView.swift; sourceTree = "<group>"; };
 		23EB51266EBD3D0BEB3E8253 /* AssistantEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantEngine.swift; sourceTree = "<group>"; };
 		2E7F876E676D5DD36955233F /* TransactionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDetailView.swift; sourceTree = "<group>"; };
@@ -157,6 +160,7 @@
 		520416812BC7F04A81C1FEE0 /* PrehledEditSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrehledEditSheet.swift; sourceTree = "<group>"; };
 		523E7C8603BBC13EC4766B99 /* ExtraComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtraComponents.swift; sourceTree = "<group>"; };
 		53C989505A3F220DEF9B8606 /* MockData.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = MockData.json; sourceTree = "<group>"; };
+		54A97D18CF296994B127C106 /* AssistantPinSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantPinSheet.swift; sourceTree = "<group>"; };
 		55C1E7C5FCA3964155F368F7 /* AssistantButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantButton.swift; sourceTree = "<group>"; };
 		59884A9F5732278027B9239C /* StatementsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatementsView.swift; sourceTree = "<group>"; };
 		5E34DB27D6C2E33DFEDA1875 /* CardsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardsListView.swift; sourceTree = "<group>"; };
@@ -279,10 +283,12 @@
 			isa = PBXGroup;
 			children = (
 				55C1E7C5FCA3964155F368F7 /* AssistantButton.swift */,
+				22D9AA5CC5F40E9B1F6B9EC5 /* AssistantCards.swift */,
 				742BDFBC0D0FF6C658AC0F5B /* AssistantConversation.swift */,
 				23EB51266EBD3D0BEB3E8253 /* AssistantEngine.swift */,
 				CEB14E25FBCEAB7303E0C5BE /* AssistantModels.swift */,
 				DD8F38BA8A386720E1FFBAEC /* AssistantOperations.swift */,
+				54A97D18CF296994B127C106 /* AssistantPinSheet.swift */,
 				AABAC0166C02DA47052837E8 /* AssistantSheet.swift */,
 				9EA1762A153E83478E1AA592 /* AssistantSpeech.swift */,
 				C8583876DB5A30545E0076C6 /* AssistantText.swift */,
@@ -591,10 +597,12 @@
 				2456153616EDDD15C23DD443 /* AccountInfoTab.swift in Sources */,
 				FE02BACEC8C9B5AEA513E8F6 /* AccountValidation.swift in Sources */,
 				CC6D018FEDA738773EE2D7AA /* AssistantButton.swift in Sources */,
+				6C845B999B5B7AFD62E88A27 /* AssistantCards.swift in Sources */,
 				C15CFD06C16773F6336A4486 /* AssistantConversation.swift in Sources */,
 				8086DAF4936B37043FD3B1D2 /* AssistantEngine.swift in Sources */,
 				5BF54E2D9F1B59842EC918D6 /* AssistantModels.swift in Sources */,
 				031EFAC1771DAE6430A1203D /* AssistantOperations.swift in Sources */,
+				EF063E10276189EC64ACAC99 /* AssistantPinSheet.swift in Sources */,
 				8DC9436FE2BB2DAA71AB244D /* AssistantSheet.swift in Sources */,
 				A63F0B54BF08C29502FA296D /* AssistantSpeech.swift in Sources */,
 				582A731479DA0F84571AD334 /* AssistantText.swift in Sources */,

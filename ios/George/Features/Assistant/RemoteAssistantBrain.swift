@@ -1,7 +1,8 @@
 import Foundation
 
-/// Brain backed by an HTTP endpoint (for an LLM). Request and response shapes are documented in AssistantREADME.md.
-/// Any network or decoding error falls back to the local rules, so the demo never breaks.
+/// Optional brain backed by an HTTP endpoint. Off by default: AssistantConfig only creates it when an endpoint is configured.
+/// It POSTs `WireRequest` as JSON and expects `WireReply` back (both defined below). No credentials are sent.
+/// Any network or decoding error falls back to the local rules, so the assistant keeps working offline.
 @MainActor
 final class RemoteAssistantBrain: AssistantBrain {
     let endpoint: URL

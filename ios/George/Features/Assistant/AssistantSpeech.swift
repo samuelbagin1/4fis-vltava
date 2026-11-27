@@ -21,6 +21,13 @@ final class AssistantSpeech {
 
     var isRecording: Bool { status == .recording }
 
+    /// iOS terminates the app when it asks for microphone or speech access without the Info.plist usage texts.
+    /// The UI hides the microphone button until both keys are in the target settings.
+    static var isSupported: Bool {
+        let info = Bundle.main.infoDictionary ?? [:]
+        return info["NSMicrophoneUsageDescription"] != nil && info["NSSpeechRecognitionUsageDescription"] != nil
+    }
+
     @MainActor
     func toggle() async {
         if isRecording { stop() } else { await start() }
@@ -29,6 +36,10 @@ final class AssistantSpeech {
     @MainActor
     func start() async {
         problem = nil
+        guard Self.isSupported else {
+            problem = "Diktování není v této verzi aplikace povolené."
+            return
+        }
         guard await Self.requestSpeechPermission() else {
             problem = "Povolte rozpoznávání řeči v Nastavení, abyste mohli diktovat."
             return
