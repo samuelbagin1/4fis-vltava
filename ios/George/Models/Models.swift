@@ -75,8 +75,15 @@ struct ReceiptItem: Codable, Hashable {
     var unit: String              // "ks", "kg", "l"
     var unitPrice: Decimal        // price per unit incl. VAT
     var vatRate: Int              // 21, 12 or 0 (percent)
+    var warrantyMonths: Int? = nil // goods with a warranty (e.g. 24), nil for food and consumables
 
     var total: Decimal { (quantity * unitPrice).rounded2 }
+
+    /// Last day of the warranty, counted from the purchase date.
+    func warrantyEnd(purchasedAt date: Date) -> Date? {
+        guard let warrantyMonths else { return nil }
+        return Calendar.current.date(byAdding: .month, value: warrantyMonths, to: date)
+    }
 }
 
 extension Decimal {

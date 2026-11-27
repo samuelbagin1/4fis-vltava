@@ -372,8 +372,31 @@ struct ReceiptAnalysis {
 
     // MARK: Insights
 
+    /// Rough paper length of the receipts you did not print: about 10 cm of header and footer
+    /// plus 0.8 cm per item line. An estimate, shown as "zhruba".
+    var paperSavedCentimeters: Decimal {
+        Decimal(receipts.count) * 10 + Decimal(itemCount) * Decimal(string: "0.8")!
+    }
+
+    /// "1,6 m" or "45 cm"
+    static func paperLength(_ cm: Decimal) -> String {
+        if cm >= 100 {
+            let f = NumberFormatter()
+            f.locale = Locale(identifier: "cs_CZ")
+            f.numberStyle = .decimal
+            f.maximumFractionDigits = 1
+            return "\(f.string(from: (cm / 100) as NSDecimalNumber) ?? "\(cm / 100)") m"
+        }
+        return "\(NSDecimalNumber(decimal: cm.rounded2).intValue) cm"
+    }
+
     var insights: [Insight] {
         var out: [Insight] = []
+        if !receipts.isEmpty {
+            out.append(Insight(id: "paper", icon: "leaf.fill", accent: "forest",
+                               title: "Nevytiskli jste \(Self.plural(receipts.count, "účtenku", "účtenky", "účtenek"))",
+                               text: "To je zhruba \(Self.paperLength(paperSavedCentimeters)) termopapíru, který skončil v George, a ne v koši."))
+        }
         if let top = groups.first {
             out.append(Insight(id: "top", icon: top.group.icon, accent: top.group.accent,
                                title: "Nejvíc utrácíte: \(top.group.title)",
@@ -454,9 +477,10 @@ struct ReceiptAnalysis {
 /// Card at the top of Extra that opens the analysis.
 struct ReceiptAnalysisEntryCard: View {
     @Environment(BankStore.self) private var store
+    @AppStorage(ReceiptSettings.enabledKey) private var receiptsEnabled = true
 
     var body: some View {
-        let analysis = ReceiptAnalysis(transactions: store.transactions, period: .month)
+        let analysis = ReceiptAnalysis(transactions: receiptsEnabled ? store.transactions : [], period: .month)
         NavigationLink { ReceiptAnalysisView() } label: {
             VStack(alignment: .leading, spacing: GSpacing.m) {
                 HStack(spacing: GSpacing.m) {
@@ -481,6 +505,7 @@ struct ReceiptAnalysisEntryCard: View {
     }
 
     private func subtitle(_ a: ReceiptAnalysis) -> String {
+        if !receiptsEnabled { return "Účtenky z terminálu jsou vypnuté. Zapněte je a uvidíte rozbor nákupů." }
         guard let top = a.groups.first else { return "Zaplaťte kartou u terminálu a uvidíte rozbor každé položky" }
         return "\(ReceiptAnalysis.plural(a.receipts.count, "účtenka", "účtenky", "účtenek")) za 30 dní · nejvíc: \(top.group.title.lowercased())"
     }
@@ -514,16 +539,21 @@ struct ReceiptAnalysisView: View {
     @Environment(BankStore.self) private var store
     @State private var period: ReceiptAnalysisPeriod = .month
     @State private var expanded: ReceiptGroup?
+    @State private var showConsent = false
+    @AppStorage(ReceiptSettings.enabledKey) private var receiptsEnabled = true
 
     var body: some View {
-        let a = ReceiptAnalysis(transactions: store.transactions, period: period)
+        let a = ReceiptAnalysis(transactions: receiptsEnabled ? store.transactions : [], period: period)
         GScreen {
             header(a)
         } content: {
-            periodPicker
-            if a.receipts.isEmpty {
+            if !receiptsEnabled {
+                receiptsOffState
+            } else if a.receipts.isEmpty {
+                periodPicker
                 emptyState
             } else {
+                periodPicker
                 groupsSection(a)
                 if !a.insights.isEmpty { insightsSection(a) }
                 if !a.priceGaps.isEmpty { pricesSection(a) }
@@ -539,6 +569,29 @@ struct ReceiptAnalysisView: View {
         .toolbarBackground(Color.gBrand, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showConsent = true } label: { Image(systemName: "gearshape") }
+                    .accessibilityLabel("Nastavení účtenek")
+            }
+        }
+        .sheet(isPresented: $showConsent) { ReceiptConsentSheet() }
+    }
+
+    private var receiptsOffState: some View {
+        VStack(alignment: .leading, spacing: GSpacing.m) {
+            HStack(spacing: GSpacing.m) {
+                GIconCircle(icon: "doc.text.magnifyingglass", accent: .gInteractive)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Účtenky z terminálu jsou vypnuté").font(.gBodyMedium).foregroundStyle(Color.gTextPrimary)
+                    Text("Rozbor nákupů počítáme jen z účtenek, které jste si sami zapnuli.")
+                        .font(.gCaption).foregroundStyle(Color.gTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            GPillButton(title: "Zapnout účtenky", icon: "checkmark.shield") { showConsent = true }
+        }
+        .gCard()
     }
 
     // MARK: Header and period

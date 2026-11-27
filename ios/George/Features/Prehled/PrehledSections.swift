@@ -205,6 +205,8 @@ struct PrehledTerminalSheet: View {
     private enum Stage: Equatable { case ready, paying, paid(String) }
     @State private var stage: Stage = .ready
     @State private var pulse = false
+    @State private var showConsent = false
+    @AppStorage(ReceiptSettings.enabledKey) private var receiptsEnabled = true
 
     var body: some View {
         let basket = store.prehledNextTerminalBasket
@@ -229,6 +231,15 @@ struct PrehledTerminalSheet: View {
         .presentationDragIndicator(.hidden)
         .sensoryFeedback(.success, trigger: stage) { _, new in if case .paid = new { return true } else { return false } }
         .interactiveDismissDisabled(stage == .paying)
+        .sheet(isPresented: $showConsent) { ReceiptConsentSheet() }
+    }
+
+    private var receiptsOffButton: some View {
+        Button { showConsent = true } label: {
+            Label("Účtenky z terminálu jsou vypnuté · Zapnout", systemImage: "doc.text.magnifyingglass")
+                .font(.gCaptionMedium).foregroundStyle(Color.gInteractive)
+        }
+        .buttonStyle(.plain)
     }
 
     private func ready(_ basket: PrehledTerminalBasket) -> some View {
@@ -252,6 +263,8 @@ struct PrehledTerminalSheet: View {
 
             Text(cardLine).font(.gCaption).foregroundStyle(Color.gTextSecondary).multilineTextAlignment(.center)
 
+            if !receiptsEnabled { receiptsOffButton }
+
             GPrimaryButton(title: "Přiložit kartu k terminálu", icon: "wave.3.right") { pay() }
         }
     }
@@ -260,7 +273,8 @@ struct PrehledTerminalSheet: View {
         VStack(spacing: GSpacing.l) {
             ProgressView().controlSize(.large).tint(Color.gInteractive).padding(.top, GSpacing.xxl)
             Text("Probíhá platba…").font(.gHeadline).foregroundStyle(Color.gTextPrimary)
-            Text("Terminál posílá účtenku do George").font(.gCaption).foregroundStyle(Color.gTextSecondary)
+            Text(receiptsEnabled ? "Terminál posílá účtenku do George" : "Komunikace s terminálem")
+                .font(.gCaption).foregroundStyle(Color.gTextSecondary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -275,13 +289,15 @@ struct PrehledTerminalSheet: View {
                 Text(tx.title).font(.gBody).foregroundStyle(Color.gTextSecondary)
                 GAmountText(value: tx.amount, size: 26)
             }
-            if let receipt = tx.receipt {
+            if let receipt = tx.receipt, receiptsEnabled {
                 Label("Účtenka přijata · \(AccountHistoryList.itemCount(receipt.items.count))", systemImage: "doc.text.fill")
                     .font(.gCaptionMedium).foregroundStyle(Color.gSuccess)
                     .padding(.horizontal, GSpacing.m).padding(.vertical, GSpacing.s)
                     .background(Color.gSuccessWeak, in: Capsule())
+            } else if !receiptsEnabled {
+                receiptsOffButton
             }
-            GPrimaryButton(title: "Zobrazit účtenku", icon: "doc.text") {
+            GPrimaryButton(title: receiptsEnabled ? "Zobrazit účtenku" : "Zobrazit platbu", icon: "doc.text") {
                 dismiss()
                 onShowReceipt(tx.id)
             }

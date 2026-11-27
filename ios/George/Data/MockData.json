@@ -1046,21 +1046,24 @@
       "quantity": 1.0,
       "unit": "ks",
       "unitPrice": 349.0,
-      "vatRate": 21
+      "vatRate": 21,
+      "warrantyMonths": 24
      },
      {
       "name": "Běžecké ponožky 2 páry",
       "quantity": 2.0,
       "unit": "ks",
       "unitPrice": 149.0,
-      "vatRate": 21
+      "vatRate": 21,
+      "warrantyMonths": 24
      },
      {
       "name": "Čelovka 400 lm",
       "quantity": 1.0,
       "unit": "ks",
       "unitPrice": 652.0,
-      "vatRate": 21
+      "vatRate": 21,
+      "warrantyMonths": 24
      }
     ]
    }

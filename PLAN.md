@@ -115,6 +115,28 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 
 Format and rules: see MODELS.md. Append only, never delete someone else's entry.
 
+### 2026-11-27 22:00 sefkuchar: receipt extras (consent, warranty and claim, paper saved)
+- What:
+  1. Consent "Účtenky z terminálu" (`ReceiptConsentSheet`): what the service does (only you see it, data stays in the bank, we do not rate you by purchases,
+     analysis only for you, switch off any time, paper receipt always on request) + toggle. Stored in AppStorage key `receipts.terminal.enabled`
+     (`ReceiptSettings.enabledKey`), default ON because the seed data already has receipts.
+     Opened from: the receipt ("Vidíte jen vy · Nastavení účtenek"), Extra > Co nakupujete (gear in the nav bar), the terminal sheet on Přehled when off.
+     When OFF: TransactionDetail shows "Účtenky z terminálu jsou vypnuté" + "Zapnout účtenky" instead of the receipt, the analysis shows only that card,
+     the terminal sheet says "Zobrazit platbu" and shows the switch-on link instead of "Účtenka přijata".
+  2. Warranty: optional `warrantyMonths: Int?` on `ReceiptItem` (default nil) + `warrantyEnd(purchasedAt:)`. Decathlon (tx-030) items have 24 months.
+     Receipt rows show a green badge "Záruka do d. M. yyyy". Receipts with warranty items get a "Reklamovat" button next to "Sdílet účtenku" that opens
+     `ReceiptClaimSheet` (pick the item, describe the defect, "Odeslat reklamaci" -> "Reklamace odeslána", receipt attached). Demo only, nothing is sent.
+  3. Paper insight: first insight in the analysis "Nevytiskli jste 11 účtenek · zhruba 1,5 m termopapíru". Estimate = 10 cm per receipt + 0.8 cm per item.
+- Why: answers jury questions "who controls the data" and "what is in it for the client" right in the demo.
+- Files: ios/George/Features/TransactionDetail/TransactionDetailView.swift (consent sheet, claim sheet, warranty badge, off state),
+  ios/George/Features/Extra/ExtraView.swift (paper insight, off state, gear button), ios/George/Features/Prehled/PrehledSections.swift (terminal sheet off state),
+  ios/George/Models/Models.swift (`warrantyMonths`, `warrantyEnd`), ios/George/Data/MockData.json (warrantyMonths on tx-030 items).
+- No new Swift files, project.pbxproj untouched.
+- How to test: Přehled > Plus účet > Decathlon > badge "Záruka do …" > Reklamovat. Any receipt > "Nastavení účtenek" > switch off > receipt is hidden,
+  Extra > Co nakupujete shows the off card > switch on again. Extra > Co nakupujete > Postřehy starts with "Nevytiskli jste…".
+- Demo tip: leave receipts ON before the pitch (the switch survives app restarts).
+- Half done: NOT built yet. Build on the Mac, then merge into ios-app.
+
 ### 2026-11-27 21:20 Lukas: George asistent merged
 - What: floating sparkle button + chat sheet (`Features/Assistant`). Works offline on BankStore: balances, spending donut, "Pošli mámě 500 Kč" with PIN, block or unblock card, investments. Taps open the real detail screens.
 - Dictation: mic and speech usage texts added to `ios/project.yml`, so the mic button shows.

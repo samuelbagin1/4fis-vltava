@@ -5,6 +5,8 @@ struct TransactionDetailView: View {
     var transactionId: String
 
     @Environment(BankStore.self) private var store
+    @AppStorage(ReceiptSettings.enabledKey) private var receiptsEnabled = true
+    @State private var showConsent = false
 
     var body: some View {
         if let tx = store.transaction(transactionId) {
@@ -22,12 +24,17 @@ struct TransactionDetailView: View {
             header(tx)
         } content: {
             if let receipt = tx.receipt {
-                ReceiptCard(receipt: receipt, transaction: tx, card: tx.cardId.flatMap { store.card($0) })
+                if receiptsEnabled {
+                    ReceiptCard(receipt: receipt, transaction: tx, card: tx.cardId.flatMap { store.card($0) })
+                } else {
+                    receiptsOffHint
+                }
             } else if tx.kind == .card {
                 noReceiptHint
             }
             details(tx)
         }
+        .sheet(isPresented: $showConsent) { ReceiptConsentSheet() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Color.gBrand, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
@@ -88,6 +95,102 @@ struct TransactionDetailView: View {
         }
         .gCard()
     }
+
+    /// The shop sent a receipt, but the client switched receipts off.
+    private var receiptsOffHint: some View {
+        VStack(alignment: .leading, spacing: GSpacing.m) {
+            HStack(spacing: GSpacing.m) {
+                GIconCircle(icon: "doc.text.magnifyingglass", accent: .gInteractive)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Účtenky z terminálu jsou vypnuté").font(.gBodyMedium).foregroundStyle(Color.gTextPrimary)
+                    Text("Zapněte je a uvidíte, co jste v obchodě koupili.")
+                        .font(.gCaption).foregroundStyle(Color.gTextSecondary)
+                }
+            }
+            GPillButton(title: "Zapnout účtenky", icon: "checkmark.shield") { showConsent = true }
+        }
+        .gCard()
+    }
+}
+
+// MARK: - Consent ("Účtenky z terminálu")
+
+/// AppStorage key for the client's consent. Default on, because the seed data already has receipts.
+enum ReceiptSettings {
+    static let enabledKey = "receipts.terminal.enabled"
+}
+
+/// What the receipt service does with the data, and the switch to turn it on or off. Opened from the receipt,
+/// from Extra > Co nakupujete and from the terminal demo.
+struct ReceiptConsentSheet: View {
+    @AppStorage(ReceiptSettings.enabledKey) private var receiptsEnabled = true
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: GSpacing.xl) {
+                    VStack(alignment: .leading, spacing: GSpacing.m) {
+                        GIconCircle(icon: "doc.text.fill", accent: .gInteractive, size: 56)
+                        Text("Účtenky z terminálu").font(.gTitle).foregroundStyle(Color.gTextPrimary)
+                        Text("Po zaplacení kartou vám obchod pošle účtenku rovnou do George. Papírovou už nepotřebujete.")
+                            .font(.gBody).foregroundStyle(Color.gTextSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    VStack(alignment: .leading, spacing: GSpacing.l) {
+                        point("person.crop.circle.badge.checkmark", "Vidíte ji jen vy",
+                              "Účtenka patří k vaší kartě. Neuvidí ji ani spoludržitel účtu.")
+                        point("lock.shield.fill", "Data zůstávají v bance",
+                              "Účtenky nikomu nepředáváme ani neprodáváme.")
+                        point("hand.raised.fill", "Nehodnotíme vás podle nákupů",
+                              "Položky z účtenek nepoužíváme pro úvěry ani pro posouzení rizika.")
+                        point("chart.pie.fill", "Rozbor nákupů jen pro vás",
+                              "V Extra › Co nakupujete uvidíte, za co utrácíte a kde nakoupit levněji.")
+                        point("arrow.uturn.backward.circle.fill", "Kdykoli vypnete",
+                              "Po vypnutí účtenky skryjeme. Papírovou účtenku vám obchod vydá vždy, když o ni požádáte.")
+                    }
+                    .gCard()
+
+                    Toggle(isOn: $receiptsEnabled.animation(.snappy)) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Přijímat účtenky z terminálu").font(.gBodyMedium).foregroundStyle(Color.gTextPrimary)
+                            Text(receiptsEnabled ? "Zapnuto" : "Vypnuto").font(.gCaption).foregroundStyle(Color.gTextSecondary)
+                        }
+                    }
+                    .tint(Color.gInteractive)
+                    .gCard()
+
+                    GPrimaryButton(title: receiptsEnabled ? "Hotovo" : "Zapnout účtenky",
+                                   icon: receiptsEnabled ? nil : "checkmark.shield") {
+                        if !receiptsEnabled { withAnimation(.snappy) { receiptsEnabled = true } }
+                        dismiss()
+                    }
+                }
+                .padding(GSpacing.l)
+            }
+            .background(Color.gBackground)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Zavřít") { dismiss() }.foregroundStyle(Color.gInteractive)
+                }
+            }
+        }
+    }
+
+    private func point(_ icon: String, _ title: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: GSpacing.m) {
+            Image(systemName: icon)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Color.gInteractive)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.gBodyMedium).foregroundStyle(Color.gTextPrimary)
+                Text(text).font(.gCaption).foregroundStyle(Color.gTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
 }
 
 // MARK: - Receipt
@@ -97,6 +200,11 @@ struct ReceiptCard: View {
     var receipt: Receipt
     var transaction: Transaction
     var card: PaymentCard?
+
+    @State private var showClaim = false
+    @State private var showConsent = false
+
+    private var warrantyItems: [ReceiptItem] { receipt.items.filter { $0.warrantyMonths != nil } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: GSpacing.m) {
@@ -119,7 +227,7 @@ struct ReceiptCard: View {
 
             VStack(spacing: GSpacing.m) {
                 ForEach(Array(receipt.items.enumerated()), id: \.offset) { _, item in
-                    ReceiptItemRow(item: item, currency: transaction.currency)
+                    ReceiptItemRow(item: item, currency: transaction.currency, purchaseDate: transaction.date)
                 }
             }
 
@@ -147,17 +255,43 @@ struct ReceiptCard: View {
                 if let cashier = receipt.cashier { GInfoRow(label: "Pokladna", value: cashier) }
             }
 
-            ShareLink(item: shareText) {
-                Label("Sdílet účtenku", systemImage: "square.and.arrow.up")
-                    .font(.gCaptionMedium)
-                    .foregroundStyle(Color.gInteractive)
-                    .padding(.horizontal, GSpacing.l)
-                    .frame(maxWidth: .infinity, minHeight: GSize.button)
-                    .background(Color.gInteractiveWeak, in: Capsule())
+            HStack(spacing: GSpacing.s) {
+                if !warrantyItems.isEmpty {
+                    Button { showClaim = true } label: {
+                        pill("Reklamovat", icon: "wrench.and.screwdriver")
+                    }
+                    .buttonStyle(GPressStyle())
+                }
+                ShareLink(item: shareText) {
+                    pill("Sdílet účtenku", icon: "square.and.arrow.up")
+                }
+                .buttonStyle(GPressStyle())
             }
-            .buttonStyle(GPressStyle())
+
+            Button { showConsent = true } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "lock.shield").font(.system(size: 12, weight: .semibold))
+                    Text("Vidíte jen vy · Nastavení účtenek")
+                }
+                .font(.gSmall).foregroundStyle(Color.gTextSecondary)
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.plain)
         }
         .gCard()
+        .sheet(isPresented: $showClaim) {
+            ReceiptClaimSheet(receipt: receipt, transaction: transaction, items: warrantyItems)
+        }
+        .sheet(isPresented: $showConsent) { ReceiptConsentSheet() }
+    }
+
+    private func pill(_ title: String, icon: String) -> some View {
+        Label(title, systemImage: icon)
+            .font(.gCaptionMedium)
+            .foregroundStyle(Color.gInteractive)
+            .padding(.horizontal, GSpacing.m)
+            .frame(maxWidth: .infinity, minHeight: GSize.button)
+            .background(Color.gInteractiveWeak, in: Capsule())
     }
 
     private var vatTable: some View {
@@ -207,6 +341,7 @@ struct ReceiptCard: View {
 struct ReceiptItemRow: View {
     var item: ReceiptItem
     var currency: String
+    var purchaseDate: Date? = nil
 
     var body: some View {
         HStack(alignment: .top, spacing: GSpacing.m) {
@@ -215,6 +350,10 @@ struct ReceiptItemRow: View {
                 Text("\(Self.quantityText(item)) × \(Money.format(item.unitPrice, currency: currency))")
                     .font(.gCaption).foregroundStyle(Color.gTextSecondary)
                     .monospacedDigit()
+                if let purchaseDate, let end = item.warrantyEnd(purchasedAt: purchaseDate) {
+                    GStatusBadge(text: "Záruka do \(end.gShort)", kind: end > Date() ? .ok : .warning)
+                        .padding(.top, 2)
+                }
             }
             Spacer(minLength: GSpacing.s)
             Text(Money.format(item.total, currency: currency))
@@ -236,6 +375,112 @@ struct ReceiptItemRow: View {
     static func quantityText(_ item: ReceiptItem) -> String {
         let q = quantityFormatter.string(from: item.quantity as NSDecimalNumber) ?? "\(item.quantity)"
         return "\(q) \(item.unit)"
+    }
+}
+
+// MARK: - Reklamace
+
+/// Warranty claim straight from the receipt: pick the item, describe the problem, send. The receipt goes along,
+/// so nobody has to look for the paper one. Demo only: nothing is sent anywhere.
+struct ReceiptClaimSheet: View {
+    var receipt: Receipt
+    var transaction: Transaction
+    var items: [ReceiptItem]
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var selected = 0
+    @State private var problem = ""
+    @State private var sent = false
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                if sent { done } else { form }
+            }
+            .background(Color.gBackground)
+            .navigationTitle("Reklamace")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(sent ? "Hotovo" : "Zrušit") { dismiss() }.foregroundStyle(Color.gInteractive)
+                }
+            }
+            .sensoryFeedback(.success, trigger: sent)
+        }
+    }
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: GSpacing.l) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(receipt.store).font(.gHeadline).foregroundStyle(Color.gTextPrimary)
+                Text("Nákup \(transaction.date.gShort) · účtenka \(receipt.receiptNumber)")
+                    .font(.gCaption).foregroundStyle(Color.gTextSecondary)
+            }
+
+            GSectionHeader(title: "Co reklamujete")
+            VStack(spacing: 0) {
+                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                    Button { selected = index } label: {
+                        HStack(spacing: GSpacing.m) {
+                            Image(systemName: selected == index ? "largecircle.fill.circle" : "circle")
+                                .font(.system(size: 20))
+                                .foregroundStyle(selected == index ? Color.gInteractive : Color.gBorder)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.name).font(.gBody).foregroundStyle(Color.gTextPrimary)
+                                if let end = item.warrantyEnd(purchasedAt: transaction.date) {
+                                    Text("Záruka do \(end.gShort)").font(.gCaption).foregroundStyle(Color.gTextSecondary)
+                                }
+                            }
+                            Spacer()
+                            Text(Money.format(item.total)).font(.gCallout).foregroundStyle(Color.gTextPrimary).monospacedDigit()
+                        }
+                        .padding(.vertical, GSpacing.s)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if index < items.count - 1 { Divider().overlay(Color.gDivider) }
+                }
+            }
+            .gCard()
+
+            GSectionHeader(title: "Popis vady")
+            TextField("Např. po týdnu se rozpáral šev", text: $problem, axis: .vertical)
+                .font(.gBody)
+                .lineLimit(3...6)
+                .focused($focused)
+                .gCard()
+
+            HStack(spacing: GSpacing.m) {
+                GIconCircle(icon: "paperclip", accent: .gInteractive, size: 36)
+                Text("Účtenku z George k reklamaci přiložíme automaticky.")
+                    .font(.gCaption).foregroundStyle(Color.gTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            GPrimaryButton(title: "Odeslat reklamaci", icon: "paperplane.fill",
+                           disabled: problem.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
+                focused = false
+                withAnimation(.snappy) { sent = true }
+            }
+        }
+        .padding(GSpacing.l)
+    }
+
+    private var done: some View {
+        VStack(spacing: GSpacing.l) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 56)).foregroundStyle(Color.gSuccess)
+                .padding(.top, GSpacing.xxl)
+            Text("Reklamace odeslána").font(.gTitle).foregroundStyle(Color.gTextPrimary)
+            Text("\(receipt.store) dostal reklamaci na „\(items[min(selected, items.count - 1)].name)“ i s účtenkou. Odpověď vám přijde do zpráv v George.")
+                .font(.gBody).foregroundStyle(Color.gTextSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            GStatusBadge(text: "Číslo reklamace R-\(receipt.receiptNumber.filter(\.isNumber).suffix(5))", kind: .info)
+        }
+        .padding(GSpacing.l)
+        .frame(maxWidth: .infinity)
     }
 }
 
