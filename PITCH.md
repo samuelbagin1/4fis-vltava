@@ -36,7 +36,7 @@ Každá otázka má krátku odpoveď na vyslovenie a pod ňou podklady.
 - Platobná transakcia položky nenesie. Má ich pokladničný systém (ECR), ktorý terminálu posiela sumu.
 - Párovanie: ID transakcie, čas, suma, ID terminálu a obchodníka, token karty (PAR, funguje aj pre Apple Pay).
 - Pokladničné protokoly na to pole už majú, napr. Monet+ Switchio ECR v6 má `externalTransactionId`.
-- **V Česku dáta nedá štát.** EET 2.0 (od 1. 1. 2027) eviduje aj platby kartou, ale finančnej správe posiela iba celkovú sumu, bez položiek a DPH. Na rozdiel od slovenskej eKasy štát nie je zdroj, zdrojom musí byť obchodník.
+- **V Česku dáta nedá štát.** EET 2.0 (zákon č. 180/2026 Sb., účinný od 1. 1. 2027) eviduje aj bezhotovostné platby na prevádzke, ale podľa § 17 ods. 1 posiela finančnej správe iba „celková částka evidované tržby“, číslo pokladne, poradové číslo a čas. Položky ani DPH nie. Na rozdiel od slovenskej eKasy štát nie je zdroj, zdrojom musí byť obchodník.
 
 ### „Ako by ste to spravili v Česku?“
 
@@ -50,7 +50,7 @@ Každá otázka má krátku odpoveď na vyslovenie a pod ňou podklady.
 2. **Priame API s reťazcom:** Lidl Plus v Česku už má „Chci pouze elektronickou účtenku“, digitálne bločky zavádzajú aj Kaufland a Billa. Dáta už digitálne existujú, stačí ich poslať aj banke.
 3. **Cez acquirera:** príjem kariet pre ČS robí Global Payments s.r.o. (spoločný podnik, Erste 49 %). Cesta k tisíckam terminálov a pokladní.
 - **Záloha od prvého dňa:** sken QR alebo fotky bločku, funguje všade bez partnerov.
-- **Načasovanie:** EET 2.0 pripojí v roku 2027 každú pokladňu online, umožní posielať bloček e-mailom alebo do appky a tlačiť len na vyžiadanie. MPO navrhuje digitálny bloček uzákoniť.
+- **Načasovanie:** EET 2.0 pripojí od 1. 1. 2027 každú pokladňu online. Zákon nepredpisuje tlač bločku, ten sa podľa ministerstva vydáva len na vyžiadanie. Vláda v roku 2024 schválila zámer MPO na digitálne bločky (zatiaľ nie zákon). Trh sa presúva z papiera na digitál práve teraz.
 
 ### „Treba zmenu na POS?“
 
@@ -72,7 +72,7 @@ Každá otázka má krátku odpoveď na vyslovenie a pod ňou podklady.
 
 **Povedať:** „Ukazovať klientovi jeho vlastný bloček je služba, o ktorú požiadal. Hranica je profilovanie: nehodnotíme ho podľa nákupov a jeho dáta nepredávame.“
 
-- Digitálny bloček: EET 2.0 nezavádza povinnosť tlačiť a dovoľuje e-mail alebo appku. Lidl uvádza, že pri čisto elektronickom bločku sa dá reklamovať.
+- Digitálny bloček: zákon č. 180/2026 Sb. (EET 2.0) o bločku pre zákazníka nehovorí vôbec, slovo „účtenka“ v ňom nie je. Povinnosť vydať doklad vyplýva z iných predpisov: zo zákona o ochrane spotrebiteľa (doklad na žiadosť spotrebiteľa) a pri platiteľoch DPH z daňových predpisov. Formu (papier či elektronicky) tieto pravidlá podľa komentárov neurčujú. Bloček do appky teda nie je proti ničomu, ak ho klient môže dostať aj na papieri. Lidl uvádza, že pri čisto elektronickom bločku sa dá reklamovať.
 - GDPR: SD EÚ, rozsudok Lindenapotheke (2024): údaje o nákupe liekov sú údaje o zdraví. ICO pokutovalo Easylife za odvodzovanie zdravia z nákupov. Preto žiadne hodnotenie rizika podľa alkoholu, položky z lekární do analýz nedávať (alebo len s výslovným súhlasom).
 - Bankové tajomstvo (§ 38 zákona o bankách): predaj dát o konkrétnych ľuďoch nie. Ponuky platené obchodníkom vnútri appky a anonymné agregované štatistiky áno.
 
@@ -119,16 +119,35 @@ Každá otázka má krátku odpoveď na vyslovenie a pod ňou podklady.
 
 ---
 
-## 5. Overiť pred pitchom
+## 5. Overené k 27. 11. 2026
 
-- Konečné znenie EET 2.0 v Zbierke zákonov (pravidlá pre e-mail a appku).
-- Či prešiel návrh MPO na digitálny bloček.
+### EET 2.0 = zákon č. 180/2026 Sb., o evidenci tržeb
+- Zákon zo dňa 9. 9. 2026, prezident podpísal 17. 9. 2026. Dátum vyhlásenia sa v zdrojoch líši (7. 10. alebo 15. 10. 2026), presný deň nebolo možné prečítať priamo z e-Sbírky.
+- Účinnosť: 1. 1. 2027 (§ 36), niektoré prípravné ustanovenia skôr.
+- § 17 ods. 1: dátová správa obsahuje DIČ/identifikáciu poplatníka, prevádzku, pokladňu, poradové číslo, dátum a čas a „celková částka evidované tržby“. **Žiadne položky, žiadne DPH.**
+- § 5 ods. 1 písm. b): evidujú sa aj platby „bezhotovostním převodem“ na prevádzke, teda aj kartou. Slovo „karta“ v texte nie je, je to výklad.
+- **O bločku pre zákazníka zákon nehovorí vôbec.** „Účtenka na vyžiadanie“ je výklad ministerstva a komentárov: zákon tlač neprikazuje a doklad sa vydáva podľa iných predpisov.
+- Pre pitch: „EET 2.0 posiela štátu len súčty. Položky má iba obchodník, preto ich musí poslať on.“
+
+### Návrh MPO na digitálne bločky
+- August 2024: vláda schválila balík 22 opatrení MPO proti byrokracii. Jedno z nich: uzákoniť elektronické a digitálne bločky v jednotnom formáte (appka, e-mail, QR), papier len na vyžiadanie.
+- Ďalší stav sme nenašli: žiadny zdroj neuvádza, že by návrh prešiel Snemovňou. Volebné obdobie skončilo voľbami v októbri 2025, takže ak sa nestihol, nie je platný.
+- Pre pitch: „Vláda už v roku 2024 povedala, že chce digitálne bločky. Zákon zatiaľ chýba, štandard ešte nie je, a práve preto je to príležitosť pre banku.“ **Nehovoriť, že zákon o digitálnej účtenke platí.**
+
+### Stále treba
 - Čísla od Mastercardu (Sicredi, náklady sporov) uvádzať ako „podľa Mastercardu“.
+- Ak by sa porota pýtala na presné znenie spotrebiteľského zákona: doklad na žiadosť spotrebiteľa, forma neurčená. Odporúčame neísť do detailu paragrafov.
 
 ---
 
 ## 6. Zdroje
 
+- [Zákony pro lidi – 180/2026 Sb., o evidenci tržeb (plné znenie)](https://www.zakonyprolidi.cz/cs/2026-180)
+- [eet.gov.cz – Informační servis (vyhlášení zákona, podpis prezidenta)](https://eet.gov.cz/cs/informacni-servis)
+- [Weinhold Legal – EET 2.0 od ledna 2027](https://www.weinholdlegal.com/cs/legal-update/eet-2-0-nova-elektronicka-evidence-trzeb-od-ledna-2027)
+- [MPO – vláda schválila 22 opatření na snížení byrokracie](https://mpo.gov.cz/cz/rozcestnik/pro-media/tiskove-zpravy/snazsi-zivot-pro-podnikatele--vlada-schvalila-22-opatreni-na-snizeni-byrokracie---282676/)
+- [TN Nova – papírovou účtenku jen na vyžádání, schválila vláda](https://tn.nova.cz/zpravodajstvi/clanek/570585-papirovou-uctenku-jen-na-vyzadani-schvalila-vlada-ma-to-setrit-papir)
+- [ČT24 – elektronické účtenky místo papírových](https://ct24.ceskatelevize.cz/clanek/domaci/elektronicke-uctenky-misto-papirovych-ty-by-v-budoucnu-mohly-byt-jen-na-vyzadani-349328)
 - [ePravo – EET 2.0 od 2027 (karty, QR, rozsah dát)](https://www.epravo.cz/top/aktualne/eet-20-je-na-svete-od-ledna-2027-budou-podnikatele-evidovat-i-platby-kartou-a-qr-kodem-121639.html)
 - [MF ČR – Sněmovna stvrdila zavedení EET 2.0](https://mf.gov.cz/cs/ministerstvo/media/tiskove-zpravy/2026/snemovna-prehlasovala-senat-a-stvrdila-zavedeni-ee-65151)
 - [BusinessInfo – EET 2.0, účtenka jen na vyžádání](https://www.businessinfo.cz/clanky/ministerstvo-financi-predstavuje-modernizovany-system-evidence-trzeb-eet-2-0/)
