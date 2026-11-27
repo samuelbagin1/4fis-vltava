@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Brain contract
 
-/// Anything that can answer the user. Swap the local rules for an LLM by returning another brain from AssistantConfig.
+/// Anything that can answer the user. Swap the local rules for a remote backend by returning another brain from AssistantConfig.
 /// Brains only read the store and propose actions. Mutations happen in AssistantOperations after the user confirms.
 @MainActor
 protocol AssistantBrain {
@@ -15,7 +15,9 @@ extension AssistantBrain {
     func reset() {}
 }
 
-/// Picks the brain. Set `GEORGE_ASSISTANT_URL` in the scheme environment (or `remoteEndpoint` below) to use a backend.
+/// Picks the brain. The local rules are the default and work fully offline.
+/// A remote backend is optional and off unless `GEORGE_ASSISTANT_URL` is set in the scheme environment
+/// (or `remoteEndpoint` is set in code). No key or address ships with the app.
 enum AssistantConfig {
     static var remoteEndpoint: URL? = nil
 
@@ -28,10 +30,10 @@ enum AssistantConfig {
     }
 
     static let defaultSuggestions = [
-        "Kolik jsem utratila tento měsíc?",
+        "Kolik jsem utratila za jídlo tento měsíc?",
+        "Pošli mámě 500 Kč",
         "Zablokuj kartu",
-        "Pošli Mámě 500 Kč",
-        "Kolik mám na spořicím účtu?",
+        "Jaký mám zůstatek?",
         "Poslední platby"
     ]
 }
@@ -55,7 +57,7 @@ final class LocalAssistantBrain: AssistantBrain {
         case fit, contactBank, extra, profile, search
     }
 
-    /// Slot filling for "Pošli Mámě" -> "Kolik?" -> "500".
+    /// Slot filling for "Pošli mámě" -> "Kolik?" -> "500".
     private var draft: PaymentDraft?
 
     func reset() { draft = nil }
@@ -221,7 +223,7 @@ final class LocalAssistantBrain: AssistantBrain {
         return AssistantReply(
             text: "Na běžném a spořicím účtu máte dohromady \(Money.format(total)). Tady je přehled všech produktů.",
             cards: [.balances(accounts: store.accounts, total: total)],
-            suggestions: ["Kolik mám na spořicím účtu?", "Poslední platby", "Pošli Mámě 500 Kč"]
+            suggestions: ["Kolik mám na spořicím účtu?", "Poslední platby", "Pošli mámě 500 Kč"]
         )
     }
 
@@ -296,7 +298,7 @@ final class LocalAssistantBrain: AssistantBrain {
 
     private static let categoryKeywords: [Category: [String]] = [
         .potraviny: ["potravin", "jidl", "supermarket", "obchod", "albert", "lidl", "billa", "rohlik", "tesco", "kaufland"],
-        .restaurace: ["restaura", "kavarn", "kafe", "kava", "obed", "vecer", "jidlo venku", "menz", "wolt", "dovoz"],
+        .restaurace: ["restaura", "kavarn", "kafe", "kava", "obed", "jidl", "vecer", "jidlo venku", "menz", "wolt", "dovoz"],
         .doprava: ["doprav", "mhd", "taxi", "jizd", "litack", "tramvaj", "metro", "vlak", "benzin"],
         .predplatne: ["predplat"],
         .nakupy: ["nakup", "obleceni", "elektronik", "alza", "zasilk"],
@@ -378,7 +380,7 @@ final class LocalAssistantBrain: AssistantBrain {
         return AssistantReply(
             text: text,
             cards: [.spending(title: "Výdaje \(period.label)", total: total, slices: slices)],
-            suggestions: ["Největší výdaj", "Moje předplatná", "Kolik mám příjmy?", "Výdaje minulý měsíc"]
+            suggestions: ["Největší výdaj", "Moje předplatná", "Jaké mám příjmy?", "Výdaje minulý měsíc"]
         )
     }
 
@@ -542,9 +544,9 @@ final class LocalAssistantBrain: AssistantBrain {
     }
 
     private func newPaymentForm(store: BankStore) -> AssistantReply {
-        AssistantReply(text: "Otevřu vám formulář nové platby. Nebo mi napište komu a kolik, třeba „Pošli Mámě 500 Kč“.",
+        AssistantReply(text: "Otevřu vám formulář nové platby. Nebo mi napište komu a kolik, třeba „Pošli mámě 500 Kč“.",
                        cards: [.actions([.init(title: "Nová platba", icon: "arrow.up.right", action: .sheet(.newPayment(accountId: store.mainAccount.id)))])],
-                       suggestions: ["Pošli Mámě 500 Kč", "Poslední platby"])
+                       suggestions: ["Pošli mámě 500 Kč", "Poslední platby"])
     }
 
     private func payment(_ q: AssistantQuery, store: BankStore, draft existing: PaymentDraft) -> AssistantReply {

@@ -1,6 +1,6 @@
 import Foundation
 
-// Data the assistant exchanges with the chat UI. Plain values only, so any brain (rules or an LLM) can produce them.
+// Data the assistant exchanges with the chat UI. Plain values only, so any brain (local rules or a remote backend) can produce them.
 
 /// One answer from a brain: a text bubble, optional rich cards below it, and follow-up chips.
 struct AssistantReply: Hashable {
