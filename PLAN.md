@@ -87,7 +87,7 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 | Challenge feature | | todo | |
 | Features/Receipts, Features/TransactionDetail (taken over from Lukas, approved by the human), receipt fields in Models/Data | sefkuchar | doing (code written, needs Xcode build + simulator check on a Mac, then merge into ios-app) | sefkuchar/receipts |
 | Features/Prehled, Features/AccountDetail (receipt integration: terminal payment demo on Přehled, "S účtenkou" filter and receipt hint in history rows) | sefkuchar | doing (code written, needs Xcode build + click-through on a Mac, then merge into ios-app) | sefkuchar/prehled-receipts |
-| Features/Extra (receipt analysis "Analýza nákupů": entry card + `ReceiptAnalysisView`, all inside ExtraView.swift), more receipts in Data/MockData.json | sefkuchar | doing | sefkuchar/prehled-receipts |
+| Features/Extra (receipt analysis "Analýza nákupů": entry card + `ReceiptAnalysisView`, all inside ExtraView.swift), more receipts in Data/MockData.json | sefkuchar | doing (code written, needs Xcode build + click-through on a Mac, then merge into ios-app) | sefkuchar/prehled-receipts |
 
 ## 6. Git workflow
 
@@ -113,6 +113,29 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 ## 8. Change log (newest on top)
 
 Format and rules: see MODELS.md. Append only, never delete someone else's entry.
+
+### 2026-11-27 20:45 sefkuchar: receipt analysis in Extra ("Analýza nákupů")
+- What: Extra tab starts with a new section "Analýza nákupů" with the card "Co nakupujete" (badge Nové, last 30 days summary, stacked color bar by group).
+  It pushes `ReceiptAnalysisView`:
+  1. Header: total spent on receipts, number of receipts and items, average basket. Period chips 7 dní / 30 dní / Vše.
+  2. "Na co utrácíte": every receipt item is put into a group by keywords in its name (Pečivo, Mléčné výrobky a vejce, Ovoce a zelenina, Maso a uzeniny,
+     Trvanlivé potraviny, Nealko nápoje, Alkohol, Sladkosti a snacky, Jídlo a káva venku, Drogerie a hygiena, Domácnost, Sport a oblečení, Ostatní).
+     Amount, percent and bar per group. Tap a group to expand its items (quantity and amount).
+  3. "Postřehy z vašich účtenek": computed tips: top group, "Ušetřete až X Kč" (cheaper shop for the same item), food and coffee outside (visits, average),
+     sweets and alcohol share of food, fruit and veg share of food, VAT paid.
+  4. "Kde nakoupíte levněji": items bought in 2+ shops with different latest unit price, cheapest shop in green, saving badge, total "Mohli jste ušetřit".
+  5. "Kupujete pravidelně" (items on 2+ receipts), "Nejvíc utraceno za" (top 5 items), "DPH" per rate, list of all receipts (tap opens TransactionDetailView).
+- Why: second demo moment. The bank does not only show the receipt, it understands what you buy and tells you where to save.
+- Files: ios/George/Features/Extra/ExtraView.swift (section at the top of `ExtraView` + new types at the bottom of the file: `ReceiptGroup`,
+  `ReceiptAnalysisPeriod`, `ReceiptAnalysis` (all the math, pure, no UI), `ReceiptAnalysisEntryCard`, `ReceiptGroupStrip`, `ReceiptAnalysisView`).
+  ios/George/Data/MockData.json: receipts added to tx-021 Albert, tx-024 Lidl, tx-026 Rossmann so the same items (milk, rohlík, banány, jogurt, Pilsner,
+  chléb, zubní pasta, šampon, máslo) appear in several shops with different prices. Now 11 receipts, every one adds up to its transaction amount.
+- Shared code touched: none besides the mock data. No new Swift files on purpose (no xcodegen needed, project.pbxproj untouched).
+- New item names: add a keyword in `ReceiptGroup.keywords` or the item lands in "Ostatní". With current data no item is in Ostatní (checked by script).
+- Expected numbers with the seed data, period Vše: 11 receipts, 48 items, 3 924,00 Kč, top group Sport a oblečení 33 %, possible saving about 118 Kč
+  (biggest: Jogurt bílý, Lidl 9,90 vs Albert 12,90). Simulated terminal payments from Přehled show up here too.
+- How to test: Extra > "Co nakupujete" > switch 7 dní / 30 dní / Vše, tap "Mléčné výrobky a vejce", scroll to "Kde nakoupíte levněji", tap a receipt.
+- Half done: NOT built yet (written on Windows, no Xcode). First person on a Mac: build, click through, write any fix here.
 
 ### 2026-11-27 20:00 sefkuchar: receipts on Přehled and in account history (terminal payment demo)
 - What:
