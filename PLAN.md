@@ -85,7 +85,7 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 | Payments | Lukas | doing | ios-app |
 | Cards, Fit, Investice, Extra, Kontakty, Profil, Assistant | Lukas | doing | ios-app |
 | Challenge feature | | todo | |
-| Features/Receipts, Features/TransactionDetail (taken over from Lukas, approved by the human), receipt fields in Models/Data | sefkuchar | doing | sefkuchar/receipts |
+| Features/Receipts, Features/TransactionDetail (taken over from Lukas, approved by the human), receipt fields in Models/Data | sefkuchar | doing (code written, needs Xcode build + simulator check on a Mac, then merge into ios-app) | sefkuchar/receipts |
 
 ## 6. Git workflow
 
@@ -111,6 +111,19 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 ## 8. Change log (newest on top)
 
 Format and rules: see MODELS.md. Append only, never delete someone else's entry.
+
+### 2026-11-27 19:30 sefkuchar: receipt line items in transaction detail
+- What: `TransactionDetailView` is no longer a stub. Blue header (avatar, merchant, signed amount, date), then the Účtenka card, then Podrobnosti (date, category, status, card, account, counterparty, VS, messages).
+  Účtenka card: store and branch, every item with "qty unit × unit price" and line total, Celkem with item count, VAT recap table (Sazba DPH / Základ / DPH), card used, receipt number, terminal id, pokladna, "Sdílet účtenku" share button (plain text).
+  Card payments without a receipt (online: Spotify, Bolt, Rohlik.cz, ...) show a hint "Účtenka není k dispozici".
+- Why: our demo moment. You tap the card on the terminal, the terminal sends the items, the judge taps the payment in the app and sees exactly what was bought and for how much.
+- Files: ios/George/Features/TransactionDetail/TransactionDetailView.swift (whole screen, plus `ReceiptCard`, `ReceiptItemRow`, private `ReceiptDivider`), ios/George/Data/MockData.json (added `"receipt"` to 8 in-store card payments: tx-001 Albert, tx-002 Costa Coffee, tx-004 Menza VŠE, tx-005 Lidl, tx-012 dm drogerie, tx-014 Billa, tx-018 McDonald's, tx-030 Decathlon).
+- Shared code touched (additive only): Models/Models.swift added `Receipt`, `ReceiptItem`, `Receipt.VatLine`, `Decimal.rounded2`, and `var receipt: Receipt? = nil` on `Transaction` (last field, default nil, so every existing init still compiles). Data/BankStore.swift: `SeedTransaction` got optional `receipt` and it is passed into `Transaction`.
+- Data rule: receipt prices include VAT, line total = quantity × unitPrice rounded to haléře, and the items must add up exactly to `-amount` of the transaction. All 8 were checked by script. `Receipt.total` is computed, not stored. Food and restaurants are 12 %, drogerie, beer and sport goods 21 %.
+- No new Swift files were added on purpose (no `xcodegen generate` needed, project.pbxproj untouched). The planned `Features/Receipts` folder is not used, everything lives in TransactionDetail.
+- How to test: Xcode preview at the bottom of TransactionDetailView.swift (opens tx-001 Albert), or in the app tap any of the 8 transactions above.
+- Lukas, for Prehled / AccountDetail: rows should push the detail with `NavigationLink(value: Route.transaction(tx.id)) { GTransactionRow(transaction: tx) }`. Until those screens are built there is no tap path in the app, only the preview. Optional: show a small "Účtenka" icon in the row when `tx.receipt != nil`.
+- Half done: NOT built yet. Written on Windows without Xcode, so nobody has compiled it. First person on a Mac: run the build check from section 3, open the preview, fix any compile error and write it here.
 
 ### 2026-11-27 Lukas: base George app
 - What: XcodeGen project, design system, models, mock data, all tabs and flows.

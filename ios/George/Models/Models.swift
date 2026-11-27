@@ -32,10 +32,60 @@ struct Transaction: Identifiable, Codable, Hashable {
     var note: String?             // "Zpráva pro mě"
     var pending: Bool             // status PDNG
     var cardId: String?
+    var receipt: Receipt? = nil   // line items sent by the card terminal, only for in-store card payments
 
     enum Kind: String, Codable { case card, transfer, incoming, standingOrder, directDebit, atm }
 
     var isIncoming: Bool { amount > 0 }
+}
+
+/// Digital receipt (Účtenka) the card terminal sends to the bank together with the payment.
+/// Prices include VAT. Items always add up to the transaction amount.
+struct Receipt: Codable, Hashable {
+    var store: String             // "Albert Supermarket"
+    var branch: String            // "Praha 3 – Vinohradská 50"
+    var receiptNumber: String     // "0142/0087"
+    var terminalId: String        // "T-48213"
+    var cashier: String?          // "Pokladna 3"
+    var items: [ReceiptItem]
+
+    var total: Decimal { items.reduce(0) { $0 + $1.total } }
+
+    /// VAT recap by rate, highest rate first.
+    var vatSummary: [VatLine] {
+        let byRate = Dictionary(grouping: items, by: { $0.vatRate })
+        return byRate.keys.sorted(by: >).map { rate in
+            let gross = byRate[rate, default: []].reduce(Decimal(0)) { $0 + $1.total }
+            let base = (gross / (1 + Decimal(rate) / 100)).rounded2
+            return VatLine(rate: rate, base: base, vat: gross - base, total: gross)
+        }
+    }
+
+    struct VatLine: Hashable {
+        var rate: Int                 // percent
+        var base: Decimal             // without VAT
+        var vat: Decimal
+        var total: Decimal            // with VAT
+    }
+}
+
+struct ReceiptItem: Codable, Hashable {
+    var name: String              // "Mléko polotučné 1 l"
+    var quantity: Decimal         // 2, or 0.456 for weighed goods
+    var unit: String              // "ks", "kg", "l"
+    var unitPrice: Decimal        // price per unit incl. VAT
+    var vatRate: Int              // 21, 12 or 0 (percent)
+
+    var total: Decimal { (quantity * unitPrice).rounded2 }
+}
+
+extension Decimal {
+    /// Rounded half-up to 2 decimals (haléře).
+    var rounded2: Decimal {
+        var value = self, result = Decimal()
+        NSDecimalRound(&result, &value, 2, .plain)
+        return result
+    }
 }
 
 enum Category: String, Codable, CaseIterable, Hashable {

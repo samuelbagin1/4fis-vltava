@@ -136,7 +136,65 @@
    "message": null,
    "note": null,
    "pending": true,
-   "cardId": "card-debit"
+   "cardId": "card-debit",
+   "receipt": {
+    "store": "Albert",
+    "branch": "Praha 3 – Vinohradská 50",
+    "receiptNumber": "0142/0087",
+    "terminalId": "T-48213",
+    "cashier": "Pokladna 3",
+    "items": [
+     {
+      "name": "Rohlík tukový",
+      "quantity": 10.0,
+      "unit": "ks",
+      "unitPrice": 3.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Mléko polotučné 1 l",
+      "quantity": 2.0,
+      "unit": "ks",
+      "unitPrice": 24.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Banány",
+      "quantity": 1.2,
+      "unit": "kg",
+      "unitPrice": 34.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Eidam 30 % plátky 100 g",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 39.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Jogurt bílý 150 g",
+      "quantity": 4.0,
+      "unit": "ks",
+      "unitPrice": 12.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Pilsner Urquell 0,5 l",
+      "quantity": 2.0,
+      "unit": "ks",
+      "unitPrice": 29.9,
+      "vatRate": 21
+     },
+     {
+      "name": "Šunka výběrová 120 g",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 30.42,
+      "vatRate": 12
+     }
+    ]
+   }
   },
   {
    "id": "tx-002",
@@ -153,7 +211,29 @@
    "message": null,
    "note": null,
    "pending": true,
-   "cardId": "card-debit"
+   "cardId": "card-debit",
+   "receipt": {
+    "store": "Costa Coffee",
+    "branch": "Praha 1 – Národní 22",
+    "receiptNumber": "C-55821",
+    "terminalId": "T-10077",
+    "items": [
+     {
+      "name": "Flat White regular",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 79.0,
+      "vatRate": 12
+     },
+     {
+      "name": "Sušenka s čokoládou",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 10.0,
+      "vatRate": 12
+     }
+    ]
+   }
   },
   {
    "id": "tx-003",
@@ -187,7 +267,30 @@
    "message": null,
    "note": null,
    "pending": false,
-   "cardId": "card-debit"
+   "cardId": "card-debit",
+   "receipt": {
+    "store": "Menza VŠE",
+    "branch": "Praha 3 – nám. W. Churchilla 4",
+    "receiptNumber": "M-2290",
+    "terminalId": "T-30118",
+    "cashier": "Výdej 2",
+    "items": [
+     {
+      "name": "Svíčková na smetaně, knedlík",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 62.0,
+      "vatRate": 12
+     },
+     {
+      "name": "Polévka dne",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 16.0,
+      "vatRate": 12
+     }
+    ]
+   }
   },
   {
    "id": "tx-005",
@@ -204,7 +307,58 @@
    "message": null,
    "note": null,
    "pending": false,
-   "cardId": "card-debit"
+   "cardId": "card-debit",
+   "receipt": {
+    "store": "Lidl",
+    "branch": "Praha 10 – Kodaňská 46",
+    "receiptNumber": "0301/1544",
+    "terminalId": "T-77502",
+    "cashier": "Pokladna 5",
+    "items": [
+     {
+      "name": "Kuřecí prsní řízky",
+      "quantity": 0.642,
+      "unit": "kg",
+      "unitPrice": 189.0,
+      "vatRate": 12
+     },
+     {
+      "name": "Chléb konzumní 1200 g",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 39.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Těstoviny penne 500 g",
+      "quantity": 2.0,
+      "unit": "ks",
+      "unitPrice": 24.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Rajčata cherry 250 g",
+      "quantity": 2.0,
+      "unit": "ks",
+      "unitPrice": 29.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Olivový olej 0,5 l",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 149.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Prací gel 1,5 l",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 127.16,
+      "vatRate": 21
+     }
+    ]
+   }
   },
   {
    "id": "tx-006",
@@ -323,7 +477,37 @@
    "message": null,
    "note": null,
    "pending": false,
-   "cardId": "card-debit"
+   "cardId": "card-debit",
+   "receipt": {
+    "store": "dm drogerie",
+    "branch": "Praha 2 – Vinohradská 12",
+    "receiptNumber": "D-08812",
+    "terminalId": "T-61290",
+    "cashier": "Pokladna 1",
+    "items": [
+     {
+      "name": "Zubní pasta 75 ml",
+      "quantity": 2.0,
+      "unit": "ks",
+      "unitPrice": 39.9,
+      "vatRate": 21
+     },
+     {
+      "name": "Šampon 250 ml",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 64.9,
+      "vatRate": 21
+     },
+     {
+      "name": "Vatové tyčinky 200 ks",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 68.8,
+      "vatRate": 21
+     }
+    ]
+   }
   },
   {
    "id": "tx-013",
@@ -357,7 +541,51 @@
    "message": null,
    "note": null,
    "pending": false,
-   "cardId": "card-debit"
+   "cardId": "card-debit",
+   "receipt": {
+    "store": "Billa",
+    "branch": "Praha 2 – Korunní 32",
+    "receiptNumber": "0215/0631",
+    "terminalId": "T-52004",
+    "cashier": "Pokladna 2",
+    "items": [
+     {
+      "name": "Máslo 250 g",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 54.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Vejce M 10 ks",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 49.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Jablka Gala",
+      "quantity": 0.85,
+      "unit": "kg",
+      "unitPrice": 39.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Minerální voda 1,5 l",
+      "quantity": 2.0,
+      "unit": "ks",
+      "unitPrice": 14.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Cottage sýr 150 g",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 30.18,
+      "vatRate": 12
+     }
+    ]
+   }
   },
   {
    "id": "tx-015",
@@ -425,7 +653,30 @@
    "message": null,
    "note": null,
    "pending": false,
-   "cardId": "card-debit"
+   "cardId": "card-debit",
+   "receipt": {
+    "store": "McDonald's",
+    "branch": "Praha 1 – Václavské nám. 9",
+    "receiptNumber": "Q-1473",
+    "terminalId": "T-90021",
+    "cashier": "Kiosek 4",
+    "items": [
+     {
+      "name": "Big Mac menu střední",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 189.0,
+      "vatRate": 12
+     },
+     {
+      "name": "Cheeseburger",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 30.0,
+      "vatRate": 12
+     }
+    ]
+   }
   },
   {
    "id": "tx-019",
@@ -629,7 +880,37 @@
    "message": null,
    "note": null,
    "pending": false,
-   "cardId": "card-credit"
+   "cardId": "card-credit",
+   "receipt": {
+    "store": "Decathlon",
+    "branch": "Praha 5 – Radlická 117",
+    "receiptNumber": "S-40291",
+    "terminalId": "T-21804",
+    "cashier": "Pokladna 7",
+    "items": [
+     {
+      "name": "Běžecké tričko pánské",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 349.0,
+      "vatRate": 21
+     },
+     {
+      "name": "Běžecké ponožky 2 páry",
+      "quantity": 2.0,
+      "unit": "ks",
+      "unitPrice": 149.0,
+      "vatRate": 21
+     },
+     {
+      "name": "Čelovka 400 lm",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 652.0,
+      "vatRate": 21
+     }
+    ]
+   }
   }
  ],
  "investments": [

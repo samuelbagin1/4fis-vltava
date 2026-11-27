@@ -32,7 +32,7 @@ final class BankStore {
             Transaction(id: s.id, accountId: s.accountId, title: s.title, category: s.category, amount: s.amount,
                         currency: s.currency, date: date(s.daysAgo, s.hour), kind: s.kind,
                         counterpartyAccount: s.counterpartyAccount, variableSymbol: s.variableSymbol,
-                        message: s.message, note: s.note, pending: s.pending, cardId: s.cardId)
+                        message: s.message, note: s.note, pending: s.pending, cardId: s.cardId, receipt: s.receipt)
         }.sorted { $0.date > $1.date }
         messages = seed.messages.map { m in
             BankerMessage(id: m.id, from: m.from, text: m.text, date: date(m.daysAgo, m.hour), unread: m.unread)
@@ -119,6 +119,7 @@ private struct Seed: Decodable {
         var daysAgo: Int, hour: Int, kind: Transaction.Kind
         var counterpartyAccount: String?, variableSymbol: String?, message: String?, note: String?
         var pending: Bool, cardId: String?
+        var receipt: Receipt?
     }
     struct SeedMessage: Decodable {
         var id: String, from: String, text: String, daysAgo: Int, hour: Int, unread: Bool
