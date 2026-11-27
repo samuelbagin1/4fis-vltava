@@ -120,6 +120,14 @@ Format and rules: see MODELS.md. Append only, never delete someone else's entry.
 - Remote brain is off unless `GEORGE_ASSISTANT_URL` is set. No keys in the repo.
 - Whole app builds on Mac and is installed on Lukas's iPhone. Not yet clicked through on device.
 
+### 2026-11-27 21:15 sefkuchar: PITCH.md (pitch script and jury Q&A)
+- What: new file PITCH.md in the repo root (Slovak). 4-minute pitch script with the demo click path, answers to likely jury questions
+  (where the data comes from, how in Czechia, POS changes, legal limits, why Lidl, business model), a "do not say" table and sources.
+- Key facts in it: EET 2.0 from 1. 1. 2027 sends only totals to the state (no line items), so items must come from the merchant's cash register.
+  Existing networks: Mastercard Ethoca Digital Receipts, ReceiptHero (Visa + Mastercard partner). ČS acquiring = Global Payments s.r.o. (Erste 49 %).
+- Decision for the team: never pitch "selling data" or "risk scoring by alcohol" (GDPR special category data, bank secrecy). See PITCH.md section 4.
+- Files: PITCH.md. No code touched.
+
 ### 2026-11-27 21:00 Lukas: all features merged, build green on Mac
 - What: merged every feature area into `ios-app` and `main`. Login + search, Přehled, AccountDetail, Payments (form, summary, sign, success, templates, QR scan, text scan, Vytvořit QR kód, převod mezi vlastními účty), Cards, FIT, Investice (chart, buy, sell, recurring plan, dotazník), Extra, Kontakty (bankéř chat, Sjednat schůzku, pobočky map, linky, FAQ), Profil.
 - sefkuchar: `sefkuchar/receipts` and `sefkuchar/prehled-receipts` are merged and COMPILE on Xcode with zero errors (terminal demo, "S účtenkou" filter, Analýza nákupů). Click-through on device still to do.
