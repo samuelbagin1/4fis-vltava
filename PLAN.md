@@ -86,6 +86,7 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 | Cards, Fit, Investice, Extra, Kontakty, Profil, Assistant | Lukas | doing | ios-app |
 | Challenge feature | | todo | |
 | Features/Receipts, Features/TransactionDetail (taken over from Lukas, approved by the human), receipt fields in Models/Data | sefkuchar | doing (code written, needs Xcode build + simulator check on a Mac, then merge into ios-app) | sefkuchar/receipts |
+| Features/Prehled, Features/AccountDetail (receipt integration: terminal payment demo on Přehled, "S účtenkou" filter and receipt hint in history rows) | sefkuchar | doing | sefkuchar/prehled-receipts |
 
 ## 6. Git workflow
 
