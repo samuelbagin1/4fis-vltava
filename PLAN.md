@@ -85,6 +85,7 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 | Payments | Lukas | doing | ios-app |
 | Cards, Fit, Investice, Extra, Kontakty, Profil, Assistant | Lukas | doing | ios-app |
 | Challenge feature | | todo | |
+| Features/Receipts, Features/TransactionDetail (taken over from Lukas, approved by the human), receipt fields in Models/Data | sefkuchar | doing | sefkuchar/receipts |
 
 ## 6. Git workflow
 
@@ -103,6 +104,9 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 | 2026-11-27 19:00 | Lukas | Look copied from George (tokens from the public George web stylesheet and App Store screenshots). No real ČS logos, icons or fonts in the repo. Brand mark is our own "G" placeholder |
 | 2026-11-27 19:00 | Lukas | All data is fake and lives in `MockData.json`. Login accepts any PIN |
 | open | | Which challenge feature do we build? |
+| 2026-11-27 19:05 | sefkuchar | Demo feature: digital receipt from the card terminal. You tap your card, the terminal sends the line items, and tapping the card payment in the app shows the receipt (Účtenka): every item, quantity, unit price, total, VAT summary |
+| 2026-11-27 19:05 | sefkuchar | Receipts are stored on `Transaction` as optional `receipt: Receipt?` (default nil) and come from `MockData.json`. Only card payments get one |
+| 2026-11-27 19:05 | sefkuchar | sefkuchar owns `Features/TransactionDetail` from now on (Lukas: please do not replace `TransactionDetailView`, ask first) |
 
 ## 8. Change log (newest on top)
 
