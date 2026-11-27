@@ -88,7 +88,8 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 | Features/Receipts, Features/TransactionDetail (taken over from Lukas, approved by the human), receipt fields in Models/Data | sefkuchar | done (built and run on Mac + iPhone, merged into ios-app) | sefkuchar/receipts |
 | Features/Prehled, Features/AccountDetail (receipt integration: terminal payment demo on Přehled, "S účtenkou" filter and receipt hint in history rows) | sefkuchar | done (built and run on Mac + iPhone, merged into ios-app) | sefkuchar/prehled-receipts |
 | Features/Extra (receipt analysis "Analýza nákupů": entry card + `ReceiptAnalysisView`, all inside ExtraView.swift), more receipts in Data/MockData.json | sefkuchar | done (built and run on Mac + iPhone, merged into ios-app) | sefkuchar/prehled-receipts |
-| Receipt extras: consent screen "Účtenky z terminálu", warranty badge + "Reklamovat", paper-saving insight (TransactionDetail, Extra, Prehled terminal sheet, optional `warrantyMonths` on ReceiptItem) | sefkuchar | doing | sefkuchar/receipt-extras |
+| Receipt extras: consent screen "Účtenky z terminálu", warranty badge + "Reklamovat", paper-saving insight (TransactionDetail, Extra, Prehled terminal sheet, optional `warrantyMonths` on ReceiptItem) | sefkuchar | done (merged into ios-app) | sefkuchar/receipt-extras |
+| Receipt exit barcode (Code 128 under the receipt, full-screen "Kód pro odchod" for self-checkout gates): TransactionDetail, Prehled terminal sheet | sefkuchar | doing | sefkuchar/receipt-barcode |
 
 ## 6. Git workflow
 
