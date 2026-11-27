@@ -114,6 +114,14 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 
 Format and rules: see MODELS.md. Append only, never delete someone else's entry.
 
+### 2026-11-27 21:00 Lukas: all features merged, build green on Mac
+- What: merged every feature area into `ios-app` and `main`. Login + search, Přehled, AccountDetail, Payments (form, summary, sign, success, templates, QR scan, text scan, Vytvořit QR kód, převod mezi vlastními účty), Cards, FIT, Investice (chart, buy, sell, recurring plan, dotazník), Extra, Kontakty (bankéř chat, Sjednat schůzku, pobočky map, linky, FAQ), Profil.
+- sefkuchar: `sefkuchar/receipts` and `sefkuchar/prehled-receipts` are merged and COMPILE on Xcode with zero errors (terminal demo, "S účtenkou" filter, Analýza nákupů). Click-through on device still to do.
+- Fix while merging: AccountDetail had its own `AmountInput` and `CzechAccountNumber` that clashed with Payments. Renamed in AccountDetail to `FormAmount` and `FormAccount`. Use the Payments ones (`Features/Payments/AccountValidation.swift`, `PaymentModels.swift`) in new code.
+- Still running: George asistent chat UI (`Features/Assistant`), the floating button is still a stub until it lands.
+- Free to take: Přehled and AccountDetail polish (claim the row first, receipts parts belong to sefkuchar).
+- How to test: `cd ios && xcodegen generate`, open George.xcodeproj, run. Any 5 digit PIN logs in.
+
 ### 2026-11-27 20:45 sefkuchar: receipt analysis in Extra ("Analýza nákupů")
 - What: Extra tab starts with a new section "Analýza nákupů" with the card "Co nakupujete" (badge Nové, last 30 days summary, stacked color bar by group).
   It pushes `ReceiptAnalysisView`:
