@@ -162,7 +162,145 @@ struct PrehledRecentSection: View {
     private func subtitle(_ t: Transaction) -> String {
         let account = store.account(t.accountId).map { prefs.displayName($0) }
         let day = t.date.gDayTitle
-        if t.accountId != store.mainAccount.id, let account { return "\(day) · \(account)" }
-        return "\(day) · \(t.category.title)"
+        let receipt = t.receipt.map { " · účtenka, \(AccountHistoryList.itemCount($0.items.count))" } ?? ""
+        if t.accountId != store.mainAccount.id, let account { return "\(day) · \(account)\(receipt)" }
+        return "\(day) · \(t.category.title)\(receipt)"
+    }
+}
+
+// MARK: Platba u terminálu (demo of the receipt feature)
+
+/// Card on Přehled that starts the terminal demo.
+struct PrehledTerminalCard: View {
+    var onPay: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: GSpacing.m) {
+            HStack(alignment: .top, spacing: GSpacing.m) {
+                GIconCircle(icon: "wave.3.right", accent: .gInteractive, size: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: GSpacing.s) {
+                        Text("Účtenky z terminálu").font(.gHeadline).foregroundStyle(Color.gTextPrimary)
+                        GStatusBadge(text: "Nové", kind: .info)
+                    }
+                    Text("Zaplaťte kartou a v George uvidíte každou položku z účtenky.")
+                        .font(.gCaption).foregroundStyle(Color.gTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            GPillButton(title: "Zaplatit u terminálu", icon: "wave.3.right", action: onPay)
+        }
+        .gCard()
+    }
+}
+
+/// Sheet that plays a contactless payment: ready, paying, paid. The paid step offers "Zobrazit účtenku".
+struct PrehledTerminalSheet: View {
+    /// Called with the new transaction id after the sheet is dismissed via "Zobrazit účtenku".
+    var onShowReceipt: (String) -> Void
+
+    @Environment(BankStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+
+    private enum Stage: Equatable { case ready, paying, paid(String) }
+    @State private var stage: Stage = .ready
+    @State private var pulse = false
+
+    var body: some View {
+        let basket = store.prehledNextTerminalBasket
+        VStack(spacing: GSpacing.xl) {
+            Capsule().fill(Color.gDivider).frame(width: 36, height: 5).padding(.top, GSpacing.s)
+
+            switch stage {
+            case .ready:
+                ready(basket)
+            case .paying:
+                paying
+            case .paid(let id):
+                if let tx = store.transaction(id) { paid(tx) }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, GSpacing.l)
+        .padding(.bottom, GSpacing.l)
+        .frame(maxWidth: .infinity)
+        .background(Color.gBackground)
+        .presentationDetents([.height(560)])
+        .presentationDragIndicator(.hidden)
+        .sensoryFeedback(.success, trigger: stage) { _, new in if case .paid = new { return true } else { return false } }
+        .interactiveDismissDisabled(stage == .paying)
+    }
+
+    private func ready(_ basket: PrehledTerminalBasket) -> some View {
+        VStack(spacing: GSpacing.l) {
+            VStack(spacing: GSpacing.xs) {
+                Text(basket.store).font(.gHeadline).foregroundStyle(Color.gTextPrimary)
+                Text("K úhradě").font(.gCaption).foregroundStyle(Color.gTextSecondary)
+                GAmountText(value: basket.total, size: 30)
+            }
+            .frame(maxWidth: .infinity)
+            .gCard()
+
+            Image(systemName: "wave.3.right")
+                .font(.system(size: 34, weight: .semibold))
+                .foregroundStyle(Color.gInteractive)
+                .frame(width: 84, height: 84)
+                .background(Color.gInteractiveWeak, in: Circle())
+                .scaleEffect(pulse ? 1.08 : 0.96)
+                .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: pulse)
+                .onAppear { pulse = true }
+
+            Text(cardLine).font(.gCaption).foregroundStyle(Color.gTextSecondary).multilineTextAlignment(.center)
+
+            GPrimaryButton(title: "Přiložit kartu k terminálu", icon: "wave.3.right") { pay() }
+        }
+    }
+
+    private var paying: some View {
+        VStack(spacing: GSpacing.l) {
+            ProgressView().controlSize(.large).tint(Color.gInteractive).padding(.top, GSpacing.xxl)
+            Text("Probíhá platba…").font(.gHeadline).foregroundStyle(Color.gTextPrimary)
+            Text("Terminál posílá účtenku do George").font(.gCaption).foregroundStyle(Color.gTextSecondary)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func paid(_ tx: Transaction) -> some View {
+        VStack(spacing: GSpacing.l) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 56)).foregroundStyle(Color.gSuccess)
+                .padding(.top, GSpacing.l)
+            VStack(spacing: GSpacing.xs) {
+                Text("Zaplaceno").font(.gTitle).foregroundStyle(Color.gTextPrimary)
+                Text(tx.title).font(.gBody).foregroundStyle(Color.gTextSecondary)
+                GAmountText(value: tx.amount, size: 26)
+            }
+            if let receipt = tx.receipt {
+                Label("Účtenka přijata · \(AccountHistoryList.itemCount(receipt.items.count))", systemImage: "doc.text.fill")
+                    .font(.gCaptionMedium).foregroundStyle(Color.gSuccess)
+                    .padding(.horizontal, GSpacing.m).padding(.vertical, GSpacing.s)
+                    .background(Color.gSuccessWeak, in: Capsule())
+            }
+            GPrimaryButton(title: "Zobrazit účtenku", icon: "doc.text") {
+                dismiss()
+                onShowReceipt(tx.id)
+            }
+            Button("Hotovo") { dismiss() }
+                .font(.gButton).foregroundStyle(Color.gInteractive)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var cardLine: String {
+        guard let card = store.prehledTerminalCard else { return "Přiložte kartu nebo telefon k terminálu" }
+        return "Platíte kartou \(card.name) •••• \(card.last4)"
+    }
+
+    private func pay() {
+        withAnimation(.snappy) { stage = .paying }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+            let tx = store.prehledTerminalPayment()
+            withAnimation(.snappy) { stage = .paid(tx.id) }
+        }
     }
 }

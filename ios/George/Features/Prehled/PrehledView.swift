@@ -7,6 +7,7 @@ enum PrehledSheet: Identifiable, Hashable {
     case scan
     case envelopes
     case color(accountId: String)
+    case terminal
 
     var id: String {
         switch self {
@@ -15,6 +16,7 @@ enum PrehledSheet: Identifiable, Hashable {
         case .scan: return "scan"
         case .envelopes: return "envelopes"
         case .color(let id): return "color-\(id)"
+        case .terminal: return "terminal"
         }
     }
 }
@@ -41,6 +43,8 @@ struct PrehledView: View {
     @State private var renaming: Account?
     @State private var renameText = ""
     @State private var scrollOffset: CGFloat = 0
+    /// Transaction pushed after the terminal demo ("Zobrazit účtenku").
+    @State private var receiptTransactionId: String?
 
     /// 0 = big header fully visible, 1 = collapsed into the compact bar.
     private var collapse: CGFloat { min(max(-scrollOffset / 56, 0), 1) }
@@ -76,6 +80,7 @@ struct PrehledView: View {
         .toolbar(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .sheet(item: $sheet) { s in sheetContent(s) }
+        .navigationDestination(item: $receiptTransactionId) { id in TransactionDetailView(transactionId: id) }
         .alert("Přejmenovat produkt", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Název produktu", text: $renameText)
             Button("Uložit") {
@@ -172,6 +177,8 @@ struct PrehledView: View {
                 .padding(.horizontal, -GSpacing.l)
 
             PrehledQuickActionsRow(prefs: prefs, sheet: $sheet)
+
+            PrehledTerminalCard { sheet = .terminal }
 
             productsSection
 
@@ -278,6 +285,10 @@ struct PrehledView: View {
             if let account = store.account(id) {
                 PrehledColorSheet(account: account, prefs: prefs)
                     .presentationDetents([.height(360)])
+            }
+        case .terminal:
+            PrehledTerminalSheet { id in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { receiptTransactionId = id }
             }
         }
     }

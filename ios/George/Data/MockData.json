@@ -727,7 +727,65 @@
    "message": null,
    "note": null,
    "pending": false,
-   "cardId": "card-debit"
+   "cardId": "card-debit",
+   "receipt": {
+    "store": "Albert",
+    "branch": "Praha 3 – Vinohradská 50",
+    "receiptNumber": "0142/0031",
+    "terminalId": "T-48213",
+    "cashier": "Pokladna 1",
+    "items": [
+     {
+      "name": "Mléko polotučné 1 l",
+      "quantity": 2.0,
+      "unit": "ks",
+      "unitPrice": 26.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Rohlík tukový",
+      "quantity": 8.0,
+      "unit": "ks",
+      "unitPrice": 3.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Banány",
+      "quantity": 1.4,
+      "unit": "kg",
+      "unitPrice": 36.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Jogurt bílý 150 g",
+      "quantity": 6.0,
+      "unit": "ks",
+      "unitPrice": 12.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Pilsner Urquell 0,5 l",
+      "quantity": 4.0,
+      "unit": "ks",
+      "unitPrice": 31.9,
+      "vatRate": 21
+     },
+     {
+      "name": "Chléb konzumní 1200 g",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 42.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Salám Vysočina 100 g",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 36.74,
+      "vatRate": 12
+     }
+    ]
+   }
   },
   {
    "id": "tx-022",
@@ -778,7 +836,72 @@
    "message": null,
    "note": null,
    "pending": false,
-   "cardId": "card-debit"
+   "cardId": "card-debit",
+   "receipt": {
+    "store": "Lidl",
+    "branch": "Praha 10 – Kodaňská 46",
+    "receiptNumber": "0301/0977",
+    "terminalId": "T-77502",
+    "cashier": "Pokladna 2",
+    "items": [
+     {
+      "name": "Mléko polotučné 1 l",
+      "quantity": 3.0,
+      "unit": "ks",
+      "unitPrice": 21.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Rohlík tukový",
+      "quantity": 10.0,
+      "unit": "ks",
+      "unitPrice": 2.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Banány",
+      "quantity": 1.5,
+      "unit": "kg",
+      "unitPrice": 29.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Jogurt bílý 150 g",
+      "quantity": 4.0,
+      "unit": "ks",
+      "unitPrice": 9.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Máslo 250 g",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 49.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Těstoviny penne 500 g",
+      "quantity": 2.0,
+      "unit": "ks",
+      "unitPrice": 22.9,
+      "vatRate": 12
+     },
+     {
+      "name": "Pilsner Urquell 0,5 l",
+      "quantity": 2.0,
+      "unit": "ks",
+      "unitPrice": 27.9,
+      "vatRate": 21
+     },
+     {
+      "name": "Kuřecí prsní řízky 300 g",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 58.55,
+      "vatRate": 12
+     }
+    ]
+   }
   },
   {
    "id": "tx-025",
@@ -812,7 +935,37 @@
    "message": null,
    "note": null,
    "pending": false,
-   "cardId": "card-debit"
+   "cardId": "card-debit",
+   "receipt": {
+    "store": "Rossmann",
+    "branch": "Praha 2 – Bělehradská 70",
+    "receiptNumber": "R-33120",
+    "terminalId": "T-55018",
+    "cashier": "Pokladna 1",
+    "items": [
+     {
+      "name": "Zubní pasta 75 ml",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 44.9,
+      "vatRate": 21
+     },
+     {
+      "name": "Šampon 250 ml",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 59.9,
+      "vatRate": 21
+     },
+     {
+      "name": "Papírové kapesníky 10 ks",
+      "quantity": 1.0,
+      "unit": "ks",
+      "unitPrice": 51.2,
+      "vatRate": 21
+     }
+    ]
+   }
   },
   {
    "id": "tx-027",
