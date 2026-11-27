@@ -114,6 +114,12 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 
 Format and rules: see MODELS.md. Append only, never delete someone else's entry.
 
+### 2026-11-27 21:20 Lukas: George asistent merged
+- What: floating sparkle button + chat sheet (`Features/Assistant`). Works offline on BankStore: balances, spending donut, "Pošli mámě 500 Kč" with PIN, block or unblock card, investments. Taps open the real detail screens.
+- Dictation: mic and speech usage texts added to `ios/project.yml`, so the mic button shows.
+- Remote brain is off unless `GEORGE_ASSISTANT_URL` is set. No keys in the repo.
+- Whole app builds on Mac and is installed on Lukas's iPhone. Not yet clicked through on device.
+
 ### 2026-11-27 21:00 Lukas: all features merged, build green on Mac
 - What: merged every feature area into `ios-app` and `main`. Login + search, Přehled, AccountDetail, Payments (form, summary, sign, success, templates, QR scan, text scan, Vytvořit QR kód, převod mezi vlastními účty), Cards, FIT, Investice (chart, buy, sell, recurring plan, dotazník), Extra, Kontakty (bankéř chat, Sjednat schůzku, pobočky map, linky, FAQ), Profil.
 - sefkuchar: `sefkuchar/receipts` and `sefkuchar/prehled-receipts` are merged and COMPILE on Xcode with zero errors (terminal demo, "S účtenkou" filter, Analýza nákupů). Click-through on device still to do.
