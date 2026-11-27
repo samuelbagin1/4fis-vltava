@@ -114,6 +114,14 @@ Claim a row before you start. One owner per row. If you need a file in someone e
 
 Format and rules: see MODELS.md. Append only, never delete someone else's entry.
 
+### 2026-11-27 21:15 sefkuchar: PITCH.md (pitch script and jury Q&A)
+- What: new file PITCH.md in the repo root (Slovak). 4-minute pitch script with the demo click path, answers to likely jury questions
+  (where the data comes from, how in Czechia, POS changes, legal limits, why Lidl, business model), a "do not say" table and sources.
+- Key facts in it: EET 2.0 from 1. 1. 2027 sends only totals to the state (no line items), so items must come from the merchant's cash register.
+  Existing networks: Mastercard Ethoca Digital Receipts, ReceiptHero (Visa + Mastercard partner). ČS acquiring = Global Payments s.r.o. (Erste 49 %).
+- Decision for the team: never pitch "selling data" or "risk scoring by alcohol" (GDPR special category data, bank secrecy). See PITCH.md section 4.
+- Files: PITCH.md. No code touched.
+
 ### 2026-11-27 20:45 sefkuchar: receipt analysis in Extra ("Analýza nákupů")
 - What: Extra tab starts with a new section "Analýza nákupů" with the card "Co nakupujete" (badge Nové, last 30 days summary, stacked color bar by group).
   It pushes `ReceiptAnalysisView`:
